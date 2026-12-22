@@ -1,0 +1,36 @@
+# Writes the AI plans for the sample bookings of the online copy.
+# It needs the repository secret OPENAI_API_KEY. Without it, nothing changes and the page shows the standard plans.
+name: Write the AI plans
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [data.json, plan.mjs, write-plans.mjs, .github/workflows/ai-plans.yml]
+permissions:
+  contents: write
+  pages: write
+concurrency: ai-plans
+jobs:
+  plans:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Ask the AI
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node --disable-warning=ExperimentalWarning write-plans.mjs
+      - name: Save the plans and update the page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- plans.json; then echo "No new plans."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Write the AI plans" plans.json
+          git pull --rebase
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -1,5 +1,6 @@
 // Turns a Ski-France booking and the guide's own database into a day-by-day plan.
-// 1. Normal code gets the facts from guide.sqlite: open slopes, activities that suit the passes, and texts found by a search.
+// 1. Normal code gets the facts from guide.sqlite: open slopes, activities that suit the passes, and texts found by a search,
+//    such as a place for lunch or for the evening.
 // 2. One AI call picks from them and writes the text.  3. Normal code checks the answer.
 // Every text is written in English and German at once, so a change of language never changes the plan.
 // If the AI is not set up, not reachable or breaks a rule twice, the guest gets a standard plan built by code.
@@ -55,9 +56,12 @@ function search(db,f,started,late){
   [!started,'First days on skis','beginners lessons',['fact']],
   [f.days.some(d=>d.kind==='rest'),'A day without skis','cable car peaks village shuttles',['fact']],
   [f.passes.full,'Pass for all three valleys','Menuires Méribel',['village']],
-  [late,'End of the season','season snow May',['area','fact']]]
+  [late,'End of the season','season snow May',['area','fact']],
+  [true,'Lunch on the slopes',f.children?'home-cooked green lunch':'lunch',['lunch']],
+  [true,'Dinner',f.children?'pizza Savoy terrace':'evening fondue Michelin',['restaurant']],
+  [!f.children&&f.passes.bought,'An evening out','live music DJ party',['bar','club']]]
  const found=new Map(),not=f.passes.full?[]:['village:les-menuires','village:meribel','village:courchevel-1850']
- for(const [yes,why,words,kinds] of ask)if(yes)for(const r of find(db,words,{kinds,not}))if(!found.has(r.id))found.set(r.id,{...r,why})
+ for(const [yes,why,words,kinds] of ask)if(yes)for(const r of find(db,words,{kinds,not}))if(!found.has(r.id))found.set(r.id,{...r,why,...['restaurant','lunch','bar','club'].includes(r.id.split(':')[0])?{place:r.en.split(' (')[0]}:{}})
  return [...found.values()]
 }
 
@@ -73,9 +77,10 @@ const RULES=`You write a ski week in Val Thorens for a Ski-France guest. Use onl
 - If the ski lesson is on the list, put it on the first ski day, for anyone in the group who wants one.
 - If a day has a forecast with snow, rain, fog or storm, prefer an indoor activity. Never mention the weather on a day without a forecast.
 - "knowledge" has facts from the guide's own database that fit this booking. Use one where it helps the guest that day, in your own words, and add nothing to it. In "facts", list the ids of the ones you used that day, or "none".
+- Some of the "knowledge" is about restaurants, bars and clubs. Suggest one on two or three days of the week, by its exact name, and list its id in "facts" that day. Do not suggest any other place to eat or go out.
 - "title" is two to five words. "text" is one or two short sentences to the guest, using "you". "intro" is one short sentence about the week.
 - Write "title", "text" and "intro" twice, in English ("en") and in German ("de"), with the same meaning. In German use "Sie".
-- In "text", name only the slopes and the activity you picked for that day, exactly as written in the JSON. Activities have an English and a German name.
+- In "text", name only the slopes, the activity and the place to eat or go out that you picked for that day, exactly as written in the JSON. Activities have an English and a German name.
 - Never use digits. Never mention prices, times, distances or ages. Never say that something will be open or is safe.
 - You do not know who in the group skis or how old anyone is, so do not guess.
 - Write plainly and kindly, without exclamation marks.`
@@ -88,11 +93,11 @@ export const forAI=f=>({group:f.group,days:planned(f).map(({kind,...d})=>({...d,
 const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 const mentions=(text,name)=>new RegExp('(?<![\\p{L}\\d])'+escape(name)+'(?![\\p{L}\\d])','u').test(text)
 export function check(f,p,allNames){
- const want=planned(f),bad=[],used=new Map(),slopes=Object.fromEntries(f.slopes.map(s=>[s.id,s])),acts=Object.fromEntries(f.activities.map(a=>[a.id,a]))
+ const want=planned(f),bad=[],spots=f.knowledge.filter(k=>k.place),named=[...spots.map(k=>k.place),...f.activities.flatMap(a=>[a.name.en,a.name.de]),'2 Combes','3 Vallées'],used=new Map(),slopes=Object.fromEntries(f.slopes.map(s=>[s.id,s])),acts=Object.fromEntries(f.activities.map(a=>[a.id,a]))
  const wording=(where,both,max)=>{for(const l of ['en','de']){
   const s=both?.[l],at=`${where} (${l})`
   if(typeof s!=='string'||!s.trim()||s.length>max){bad.push(at+': missing or too long');continue}
-  if(/\d/.test(s.replaceAll('2 Combes','').replaceAll('3 Vallées','')))bad.push(at+': contains a number')
+  if(/\d/.test(named.reduce((t,n)=>t.replaceAll(n,''),s)))bad.push(at+': contains a number')
   if(/will be open|is open|are open|guarantee|\bsafe\b|\b(ist|sind|hat|haben) (geöffnet|offen|auf)\b|garantier|\bsicher\b|€/i.test(s))bad.push(at+': makes a promise')
  }}
  if(!Array.isArray(p?.days)||p.days.map(d=>d.date).join()!==want.map(d=>d.date).join())return ['The days do not match the stay']
@@ -109,10 +114,11 @@ export function check(f,p,allNames){
   if(ski)skiDay++
   if(d.activity!=='none'&&!acts[d.activity])bad.push(at+': an activity that is not on the list')
   if((d.facts||[]).some(id=>id!=='none'&&!f.knowledge.some(k=>k.id===id)))bad.push(at+': a fact that is not on the list')
+  for(const k of spots)if(!(d.facts||[]).includes(k.id)&&mentions(`${d.text?.en} ${d.text?.de}`,k.place))bad.push(`${at}: names ${k.place} without its id in "facts"`)
   if(!ski&&(d.activity==='none'||acts[d.activity]?.skis))bad.push(at+': a day without skis needs an activity without skis')
   if(d.activity!=='none'){if(used.has(d.activity))bad.push(at+': an activity comes twice');used.set(d.activity,1)}
   wording(at+' title',d.title,52);wording(at+' text',d.text,340)
-  const mine=[...d.slopes.map(s=>slopes[s]?.name),acts[d.activity]?.name.en,acts[d.activity]?.name.de].filter(Boolean)
+  const mine=[...d.slopes.map(s=>slopes[s]?.name),acts[d.activity]?.name.en,acts[d.activity]?.name.de,...spots.filter(k=>d.facts?.includes(k.id)).map(k=>k.place)].filter(Boolean)
   const rest=mine.reduce((t,n)=>t.replaceAll(n,' '),`${d.title?.en} ${d.text?.en} ${d.title?.de} ${d.text?.de}`)
   for(const n of allNames)if(!mine.includes(n)&&mentions(rest,n))bad.push(`${at}: names ${n}, which is not planned that day`)
  })
@@ -194,7 +200,7 @@ export async function makePlan(db,booking,weekly,log=()=>{}){
  const f=facts(db,booking,weekly),names=nameList(db),find=id=>f.slopes.find(s=>s.id===id)
  const saved=db.prepare('SELECT * FROM plans WHERE booking=?').get(booking.booking_number)
  // A saved plan stays the same until something in it closes, the booking changes or, during the stay, a new day starts.
- const key=createHash('sha256').update(JSON.stringify([f.group,f.days.map(d=>[d.date,d.kind]),f.passes,f.staying?today():0,db.prepare('SELECT hash FROM imports').get()?.hash,model,RULES])).digest('hex')
+ const key=createHash('sha256').update(JSON.stringify([f.group,f.days.map(d=>[d.date,d.kind]),f.passes,f.staying?today():0,db.prepare("SELECT hash FROM imports WHERE file='guide-data.json'").get()?.hash,model,RULES])).digest('hex')
  let by='ai',plan,closed=[]
  const useAI=process.env.OPENAI_API_KEY&&f.slopes.length,save=(p,who)=>db.prepare('INSERT OR REPLACE INTO plans VALUES(?,?,?,?,?,?)').run(booking.booking_number,Date.now(),who,key,JSON.stringify(p),JSON.stringify({slopes:f.slopes.length,activities:f.activities.length,knowledge:f.knowledge.map(({id,why})=>({id,why}))}))
  if(saved?.facts_key===key){plan=JSON.parse(saved.plan);by=saved.model==='standard'?'standard':'ai';if(check(f,plan,names).length){closed=[...new Set(plan.days.flatMap(d=>d.slopes))].filter(id=>!find(id)).map(id=>current(db).find(p=>p.id===id)?.name).filter(Boolean);plan=null}

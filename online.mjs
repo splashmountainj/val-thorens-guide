@@ -1,11 +1,13 @@
 // Only for the online copy. GitHub Pages can show files, but it cannot run server.mjs or a database.
 // This file answers the same requests inside the visitor's browser. Nothing a visitor types is sent anywhere.
+// plans.json has the plans that the AI wrote on GitHub, see write-plans.mjs. A plan that no longer fits is replaced by the standard plan.
 // data.json is a copy of tables from guide.sqlite and of the invented sample bookings, written by export.mjs.
 import {shape,url} from './weather.mjs'
+import {copyDb} from './copy-db.mjs'
 const json=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}})
 const file=f=>fetch(new URL(f,import.meta.url)).then(r=>{if(!r.ok)throw Error(f);return r.json()})
 const keepFor=36e5
-let data,forecast,tried=0
+let data,plans,forecast,tried=0
 try{const x=JSON.parse(sessionStorage.t3forecast);if(Date.now()-x.at<keepFor)forecast=x}catch{}
 async function refresh(){
  if(Date.now()-tried<15000)return false
@@ -23,11 +25,9 @@ async function plan({number,surname},pdf){
  if(!b)return json(404,{error:'not-found'})
  // plan.mjs and pdf.mjs are the files the server uses. This small stand-in hands them the copied tables.
  globalThis.process??={env:{}}
- const {answer}=await import('./plan.mjs'),none={all:()=>[],get:()=>undefined,run(){}}
- const db={prepare:sql=>{
-  if(sql.includes('JOIN status'))return {...none,all:()=>data.report.items}
-  const table=data.tables[/FROM (\w+)/.exec(sql)?.[1]];return table?{...none,all:()=>table}:none
- }}
+ const {answer}=await import('./plan.mjs')
+ plans??=await file('plans.json').catch(()=>({}))
+ const ai=plans[b.number],db=copyDb(data,ai&&{saved:{facts_key:'',model:ai.model,plan:JSON.stringify(ai.plan)},found:ai.knowledge})
  const {number:booking_number,surname:_,...rest}=b,x=await answer(db,{booking_number,...rest,confirmed_ms:Date.now()},now())
  if(!pdf)return json(200,x)
  if(!x.plan)return json(404,x)

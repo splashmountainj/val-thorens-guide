@@ -16,6 +16,7 @@ export function setup(db){
  CREATE TABLE IF NOT EXISTS new_snow(read_ms INTEGER PRIMARY KEY,cm INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS bookings(number TEXT PRIMARY KEY,confirmed_ms INTEGER NOT NULL,status TEXT NOT NULL,resort TEXT NOT NULL,accommodation TEXT NOT NULL,arrival TEXT NOT NULL,departure TEXT NOT NULL,guests INTEGER NOT NULL,ski_passes TEXT NOT NULL,ski_pass_deadline TEXT);
  CREATE TABLE IF NOT EXISTS plans(booking TEXT PRIMARY KEY,made_ms INTEGER NOT NULL,model TEXT NOT NULL,facts_key TEXT NOT NULL,plan TEXT NOT NULL,found TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS orelle_slopes(name TEXT PRIMARY KEY,colour TEXT NOT NULL,state TEXT NOT NULL CHECK(state IN('open','closed','later')),checked_ms INTEGER NOT NULL);
  DROP TABLE IF EXISTS live_sources`)
  fill(db)
 }
