@@ -59,7 +59,10 @@ h1{font-size:clamp(32px,3.6vw,46px);margin:8px 0 22px}
 .depth span{font-size:15px;color:var(--mid)}
 .depth+p{margin-top:8px}
 .go{padding:14px 24px;background:var(--ice);display:grid;gap:8px}
-.go a{width:fit-content}
+.go a{width:fit-content;color:inherit;text-decoration:none}
+.go a::after{content:"";display:inline-block;width:29px;height:20px;margin-left:10px;vertical-align:-3.5px;background:var(--blue);transition:transform .2s cubic-bezier(.2,.7,.2,1),background .2s;
+ clip-path:polygon(evenodd,5px 0,11.6px 6.2px,13.4px 4.4px,19px 10px,13.4px 15.6px,11.6px 13.8px,15.4px 10px,11.6px 6.2px,5px 0,29px 0,24px 20px,0 20px)}
+.go a:hover::after{background:var(--red);transform:translateX(4px)}
 .perks{display:grid;gap:7px;font-size:15.5px}
 .perks li{display:flex;gap:11px;align-items:baseline}
 .perks li::before{content:"";flex:none;width:7px;height:15px;background:var(--red);transform:translateY(2px) skewX(var(--slant))}
@@ -76,7 +79,7 @@ h1{font-size:clamp(32px,3.6vw,46px);margin:8px 0 22px}
  .logo{zoom:.8}
  .wx{padding-inline:16px}.wx h2{margin-inline:-16px;padding-inline:16px}.part,.go,.credit{padding-inline:16px}
 }
-@media(prefers-reduced-motion:reduce){.btn::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.btn::before,.go a::after{transition:none}}
 </style>
 </head>
 <body>
@@ -181,8 +184,6 @@ const DE={
  "English, German, French, Spanish and more": "Englisch, Deutsch, Französisch, Spanisch und mehr",
  "Val Thorens below its snow-covered slopes": "Val Thorens unterhalb der verschneiten Pisten",
  "ski school": "Skischule",
- "Compare Val Thorens with": "Val Thorens vergleichen mit",
- "Village height": "Höhe des Orts",
  "2,300 m": "2.300 m",
  "1,850 m": "1.850 m",
  "1,450 m": "1.450 m",
@@ -194,13 +195,8 @@ const DE={
  "Childcare": "Kinderbetreuung",
  "From 18 months, ski kindergarten from 3 years": "Ab 18 Monaten, Skikindergarten ab 3 Jahren",
  "From 3 months": "Ab 3 Monaten",
- "Atmosphere": "Atmosphäre",
  "Wooden chalets among pine trees": "Holzchalets zwischen Nadelbäumen",
  "Exclusive and expensive": "Exklusiv und teuer",
- "See all 390": "Alle 390 ansehen",
- "See all 815": "Alle 815 ansehen",
- "See all 121": "Alle 121 ansehen",
- "See all 19": "Alle 19 ansehen",
  "Things to do without skis": "Aktivitäten ohne Ski",
  "All winter activities": "Alle Winteraktivitäten",
  "Cosmojet sledge run": "Rodelbahn Cosmojet",
@@ -380,7 +376,6 @@ const DE={
  "yesterday": "gestern",
  "{n} days ago": "vor {n} Tagen",
  "Why Val Thorens?": "Warum Val Thorens?",
- "Compare with Les Menuires, Méribel and Courchevel": "Mit Les Menuires, Méribel und Courchevel vergleichen",
  "92 slopes": "92 Pisten",
  "Easy forest slopes": "Leichte Waldpisten",
  "Nursery and ski kindergarten": "Kinderkrippe und Skikindergarten",
@@ -389,30 +384,15 @@ const DE={
  "Show tips": "Tipps anzeigen",
  "Hide tips": "Tipps ausblenden",
  "From 3 years": "Ab 3 Jahren",
- "From 5 years": "Ab 5 Jahren",
- "Up to 6 for the youngest": "Bis 6 bei den Jüngsten",
- "Up to 8, beginners 6": "Bis 8, Anfänger bis 6",
- "Up to 8": "Bis 8",
- "Solve puzzles with a tablet at the top of Cime Caron.": "Mit dem Tablet Rätsel lösen, oben auf der Cime Caron.",
- "A marked run of more than five kilometres.": "Eine markierte Strecke von über fünf Kilometern.",
- "Indoor pool and sports spaces in the village.": "Hallenbad und Sportflächen im Ort.",
- "Free to cancel or change before arrival. No deposit.": "Vor der Anreise kostenlos stornieren oder ändern. Keine Kaution.",
- "Prices for the week of 26 December, with our discount of €10 per person or €20 to €50 per family. A family pass covers up to 2 adults and their children aged 5–17.": "Preise für die Woche ab 26. Dezember, mit unserem Rabatt von 10 € pro Person oder 20 bis 50 € pro Familie. Ein Familienpass gilt für bis zu 2 Erwachsene und ihre Kinder von 5 bis 17 Jahren.",
  "Compare the bedrooms, the walk to the slopes and what the price includes.": "Vergleichen Sie die Schlafzimmer, den Weg zur Piste und was der Preis enthält.",
  "See places to stay": "Unterkünfte ansehen",
- "Snow days: own calculation for this thesis with data from Deutscher Wetterdienst and Météo-France. German stations: 1961–1990 and 2017–2026. French resorts: 1981–1990 and 2017–2026.": "Schneetage: eigene Berechnung für diese Bachelorarbeit mit Daten des Deutschen Wetterdienstes und von Météo-France. Deutsche Stationen: 1961–1990 und 2017–2026. Französische Skiorte: 1981–1990 und 2017–2026.",
  "Height, slopes and season:": "Höhe, Pisten und Saison:",
  "Val Thorens ski site": "Ski-Website von Val Thorens",
  ". Places by the slopes:": ". Unterkünfte an der Piste:",
- "The local pass is enough for Val Thorens and Orelle. For {x} more, you can also ski in Les Menuires, Méribel and Courchevel.": "Für Val Thorens und Orelle reicht der lokale Pass. Für {x} mehr fahren Sie auch in Les Menuires, Méribel und Courchevel.",
  "Days without a symbol show usual values.": "Tage ohne Symbol zeigen übliche Werte.",
  "Usual values, with snow on about {n} of {m} days. The forecast starts on {x}.": "Übliche Werte, mit Schnee an etwa {n} von {m} Tagen. Die Vorhersage beginnt am {x}.",
- "new snow on {x}": "Neuschnee am {x}",
  "last snowfall": "letzter Schneefall",
  "Avalanche risk": "Lawinengefahr",
- "{n} cm of new snow in the next 12 hours": "{n} cm Neuschnee in den nächsten 12 Stunden",
- "Hardly any new snow in the next 12 hours": "Kaum Neuschnee in den nächsten 12 Stunden",
- "{a} cm village, {b} cm top": "{a} cm im Ort, {b} cm oben",
  "Europe’s highest ski resort has been named the World’s Best Ski Resort eleven times, most recently in November 2026.": "Der höchstgelegene Skiort Europas wurde elfmal als „World’s Best Ski Resort“ ausgezeichnet, zuletzt im November 2026.",
  "Snow from November to May": "Schnee von November bis Mai",
  "The village lies at 2,300 m, and almost all slopes are above 2,000 m. Six glaciers rise above the resort. This winter you can ski from 21 November to 2 May.": "Der Ort liegt auf 2.300 m, fast alle Pisten liegen über 2.000 m. Über dem Ort ragen sechs Gletscher auf. In diesem Winter können Sie vom 21. November bis 2. Mai Ski fahren.",
@@ -421,10 +401,6 @@ const DE={
  "Slopes for every level": "Pisten für jedes Können",
  "The view from Cime Caron": "Die Aussicht von der Cime Caron",
  "A cable car takes you up to 3,200 m. From the top you can see more than 1,000 peaks.": "Eine Seilbahn bringt Sie auf 3.200 m. Von oben sehen Sie mehr als 1.000 Gipfel.",
- "High resorts keep their snow": "Hoch gelegene Skiorte behalten ihren Schnee",
- "Days per winter with at least 30 cm of snow": "Tage pro Winter mit mindestens 30 cm Schnee",
- "Eight low German stations": "Acht tief gelegene Stationen in Deutschland",
- "Eight high French resorts": "Acht hoch gelegene Skiorte in Frankreich",
  "Usual temperatures": "Übliche Temperaturen",
  "By day and at night, in the village": "Am Tag und in der Nacht, im Ort",
  "January": "Januar",
@@ -436,7 +412,46 @@ const DE={
  "Your booking": "Ihre Buchung",
  "Thesis prototype, version 8. This is not the live ski-france.com website.": "Prototyp einer Bachelorarbeit, Version 8. Dies ist nicht die echte Website ski-france.com.",
  "Close": "Schließen",
- "Beginners start on four free moving carpets. Good skiers have about 150 km of slopes with Orelle, and about 600 km in Les 3 Vallées.": "Anfänger starten auf vier kostenlosen Förderbändern. Geübte haben mit Orelle rund 150 km Pisten und in Les 3 Vallées rund 600 km."
+ "Beginners start on four free moving carpets. Good skiers have about 150 km of slopes with Orelle, and about 600 km in Les 3 Vallées.": "Anfänger starten auf vier kostenlosen Förderbändern. Geübte haben mit Orelle rund 150 km Pisten und in Les 3 Vallées rund 600 km.",
+ "Official resort weather": "Offizielles Wetter des Skiorts",
+ "Forecast for the village at 2,300 m,": "Vorhersage für den Ort auf 2.300 m,",
+ "Before you book, ask where your group meets and which ski pass the lessons need.": "Fragen Sie vor der Buchung nach dem Treffpunkt und welchen Skipass Sie für den Kurs brauchen.",
+ "French Ski School": "Französische Skischule",
+ "See the lessons": "Kurse ansehen",
+ "Formerly Prosneige": "Früher Prosneige",
+ "From 3 years, in its own snow garden": "Ab 3 Jahren, im eigenen Schneegarten",
+ "At most 6 for the youngest children": "Höchstens 6 bei den jüngsten Kindern",
+ "Also called Oxygène": "Auch Oxygène genannt",
+ "Group lessons from 5 years": "Gruppenkurse ab 5 Jahren",
+ "At most 8, or 6 for beginner children": "Höchstens 8, bei Kindern ohne Vorkenntnisse 6",
+ "International ski school": "Internationale Skischule",
+ "Group lessons from 5 years, private lessons from 3": "Gruppenkurse ab 5 Jahren, Privatkurse ab 3",
+ "At most 8": "Höchstens 8",
+ "Choose a story at the top of Cime Caron. Use a tablet to find clues and solve puzzles together.": "Wählen Sie oben auf der Cime Caron eine Geschichte. Mit dem Tablet finden Sie Hinweise und lösen gemeinsam Rätsel.",
+ "Explore the adventures": "Abenteuer entdecken",
+ "Follow the bends of a marked run for more than five kilometres. Check the age rules for riding together.": "Mehr als fünf Kilometer auf einer markierten Bahn mit vielen Kurven. Prüfen Sie die Altersregeln für gemeinsames Rodeln.",
+ "Plan a sledge run": "Rodeln planen",
+ "Swap ski boots for a swimsuit at the indoor pool, or see which sports spaces are free.": "Tauschen Sie die Skischuhe gegen Badesachen im Hallenbad oder schauen Sie, welche Sportflächen frei sind.",
+ "See facilities and times": "Angebot und Zeiten ansehen",
+ "Our discount is already in every price: €10 per adult or child, €20 to €50 per family. Prices for the week of 26 December, checked on 22 December 2026. A family pass covers up to 2 adults with their children aged 5–17.": "Unser Rabatt ist in jedem Preis enthalten: 10 € pro Erwachsenem oder Kind, 20 bis 50 € pro Familie. Preise für die Woche ab dem 26. Dezember, geprüft am 22. Dezember 2026. Ein Familienpass gilt für bis zu 2 Erwachsene mit ihren Kindern von 5 bis 17 Jahren.",
+ "Staying around Val Thorens and Orelle? The local pass is enough. Les 3 Vallées costs {x} more for this group and also takes you to Les Menuires, Méribel and Courchevel.": "Sie bleiben rund um Val Thorens und Orelle? Dann reicht der lokale Skipass. Les 3 Vallées kostet für diese Gruppe {x} mehr und gilt auch in Les Menuires, Méribel und Courchevel.",
+ "New snow, read from the Snowcam ruler on {x}": "Neuschnee, abgelesen an der Snowcam am {x}",
+ "Last snowfall": "Letzter Schneefall",
+ "{a} cm in the village, {b} cm on top": "{a} cm im Ort, {b} cm oben",
+ "Avalanche risk off-piste": "Lawinengefahr abseits der Pisten",
+ "Highest {a}, lowest {b}": "Höchstens {a}, mindestens {b}",
+ "Hardly any sunshine": "Kaum Sonne",
+ "{n} hour of sunshine": "{n} Stunde Sonne",
+ "{n} hours of sunshine": "{n} Stunden Sonne",
+ "{x}: up to {a} by day and down to {b} at night.": "{x}: bis {a} am Tag und bis {b} in der Nacht.",
+ "Higher than its neighbours": "Höher als seine Nachbarorte",
+ "Four villages in Les 3 Vallées": "Vier Orte in Les 3 Vallées",
+ "places to stay": "Unterkünfte",
+ "815 places to stay": "815 Unterkünfte",
+ "121 places to stay": "121 Unterkünfte",
+ "19 places to stay": "19 Unterkünfte",
+ "Fresh": "Neuschnee",
+ "Fresh snow": "Neuschnee"
 }
 const LANG=(()=>{try{return localStorage.t3lang==='de'?'de':'en'}catch{return 'en'}})(),LOC=LANG==='de'?'de-DE':'en-GB'
 function t(s,v={}){if(LANG==='de'&&!(s in DE))console.warn('No German text: '+s);let x=LANG==='de'?DE[s]??s:s;for(const k in v)x=x.replaceAll(`{${k}}`,v[k]);return x}
