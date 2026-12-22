@@ -68,11 +68,11 @@ function search(db,f,started,late){
 const planned=f=>f.days.filter(d=>d.kind==='ski'||d.kind==='rest')
 const RULES=`You write a ski week in Val Thorens for a Ski-France guest. Use only the JSON you are given.
 - Return one entry for every item in "days", in the same order and with the same date.
-- You do not know how well anyone skis. On a "ski" day pick two or three slopes that all have the same "sector": always at least one green or blue slope, and a harder one if the sector has it. In "text", say which slope to start on and which one is harder, in different words each day. No more than two texts may begin with the same two words. Call a slope harder only if its colour is harder: green, then blue, red and black. Two blue slopes are equally hard.
-- Some slopes have a "note". Use it where it helps the guest. Say something special about a slope, such as the best time of day, only if its own note says so.
+- You do not know how well anyone skis. On a "ski" day pick two or three slopes that all have the same "sector": always at least one green or blue slope, and a harder one if the sector has it. In "text", say which slope to start on and which one is harder, in different words each day. No more than two texts may begin with the same two words. Call a slope harder only if its colour is harder: green, then blue, red and black. Do not compare slopes of the same colour with each other, and never call slopes equally hard.
+- Some slopes have a "note". Use it where it helps the guest. Say something special about a slope, such as the best time of day, only if its own note says so, in your own words. Never write about the note itself.
 - Use each slope once in the week if you can, and give every day a different title.
 - All slopes on the list are in Val Thorens. Never write about another valley or village, unless you picked skiing to the next valley that day.
-- Pick at most one black slope a day, and none on the first two ski days. On that day, and only on that day, say that the black slope is for advanced skiers only.
+- Pick at most one black slope a day, and none on the first two ski days. On that day, and only on that day, say that the black slope is for advanced skiers only. Never say that about a green, blue or red slope.
 - Use as many different slopes over the week as you can.
 - On a "rest" day pick no slopes and one activity that needs no skis.
 - If skiing to the next valley is on the list, the guest paid for it. Always give it a day of its own in the second half of the week, with one or two green or blue slopes to warm up and nothing harder. The title and the text are about the trip.
@@ -128,6 +128,10 @@ export function check(f,p,allNames){
   for(const k of spots)if(!(d.facts||[]).includes(k.id)&&mentions(`${d.text?.en} ${d.text?.de}`,k.place))bad.push(`${at}: names ${k.place} without its id in "facts"`)
   for(const k of spots)if(k.sector&&(d.facts||[]).includes(k.id)&&!picks.some(s=>s.sector===k.sector))bad.push(`${at}: ${k.place} is in the sector ${k.sector}, but the slopes of that day are not`)
   const title=`${d.title?.en} ${d.title?.de}`
+  if(!blacks&&/advanced skiers|fortgeschritten|sehr gute[nr]? Skifahr|experts?\b/i.test(said(d)))bad.push(at+': says that a slope is for advanced skiers, but that day has no black slope')
+  if(/\bequally\b|\bas (hard|challenging|demanding) as\b|(gleich|ebenso|genauso) (anspruchsvoll|schwer|schwierig)/i.test(said(d)))bad.push(at+': do not write that slopes are equally hard')
+  if(/\bnote\b|Beschreibung|Notiz|JSON/i.test(said(d)))bad.push(at+': do not write about the note or the data, only what it says')
+  if(/schliess|ausser|gross|\bweiss|strasse/i.test(`${d.title?.de} ${d.text?.de}`))bad.push(at+' (de): write ß where German spelling needs it')
   if(!blacks&&/black (slope|run)s?|schwarze[nr]? (Piste|Abfahrt)/i.test(said(d)))bad.push(at+': writes about black slopes, but that day has none')
   if(d.activity==='valleys'){
    if(picks.length>2||!picks.every(easy))bad.push(at+': the day with the trip to the next valley needs one or two green or blue slopes and nothing harder')
@@ -163,7 +167,7 @@ export function dull(f,p){
  }
  const times={},titles={}
  for(const d of ski){
-  titles[d.title.en]=(titles[d.title.en]||0)+1
+  for(const t of new Set([d.title.en,d.title.de]))titles[t]=(titles[t]||0)+1
   for(const id of d.slopes){
    const s=f.slopes.find(s=>s.id===id);times[id]=(times[id]||0)+1
    if(!mentions(d.text.en,s.name)||!mentions(d.text.de,s.name))out.push(`${d.date}: the text does not name ${s.name} exactly like this in both languages`)
@@ -263,7 +267,8 @@ export async function makePlan(db,booking,weekly,log=()=>{}){
  const f=facts(db,booking,weekly),names=nameList(db),find=id=>f.slopes.find(s=>s.id===id)
  const saved=db.prepare('SELECT * FROM plans WHERE booking=?').get(booking.booking_number)
  // A saved plan stays the same until something in it closes, the booking changes or, during the stay, a new day starts.
- const key=createHash('sha256').update(JSON.stringify([f.group,f.days.map(d=>[d.date,d.kind]),f.passes,f.staying?today():0,db.prepare("SELECT hash FROM imports WHERE file='guide-data.json'").get()?.hash,model,RULES])).digest('hex')
+ // New rules for the AI do not change it either, but new checks do if they find a mistake in it.
+ const key=createHash('sha256').update(JSON.stringify([f.group,f.days.map(d=>[d.date,d.kind]),f.passes,f.staying?today():0,db.prepare("SELECT hash FROM imports WHERE file='guide-data.json'").get()?.hash,model])).digest('hex')
  let by='ai',plan,closed=[]
  const useAI=process.env.OPENAI_API_KEY&&f.slopes.length,save=(p,who)=>db.prepare('INSERT OR REPLACE INTO plans VALUES(?,?,?,?,?,?)').run(booking.booking_number,Date.now(),who,key,JSON.stringify(p),JSON.stringify({slopes:f.slopes.length,activities:f.activities.length,knowledge:f.knowledge.map(({id,why})=>({id,why}))}))
  if(saved?.facts_key===key){plan=JSON.parse(saved.plan);by=saved.model==='standard'?'standard':'ai';if(check(f,plan,names).length){closed=[...new Set(plan.days.flatMap(d=>d.slopes))].filter(id=>!find(id)).map(id=>current(db).find(p=>p.id===id)?.name).filter(Boolean);plan=null}
