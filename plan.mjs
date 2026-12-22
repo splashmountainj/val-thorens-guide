@@ -68,7 +68,7 @@ function search(db,f,started,late){
 const planned=f=>f.days.filter(d=>d.kind==='ski'||d.kind==='rest')
 const RULES=`You write a ski week in Val Thorens for a Ski-France guest. Use only the JSON you are given.
 - Return one entry for every item in "days", in the same order and with the same date.
-- You do not know how well anyone skis. On a "ski" day pick two or three slopes that all have the same "sector": always at least one green or blue slope, and a harder one if the sector has it. In "text", say which slope to start on and which one is harder, in different words each day. No more than two texts may begin with the same two words. Call a slope harder only if its colour is harder: green, then blue, red and black. Do not compare slopes of the same colour with each other, and never call slopes equally hard.
+- You do not know how well anyone skis. On a "ski" day pick two or three slopes that all have the same "sector": always at least one green or blue slope, and a harder one if the sector has it. In "text", say which slope to start on and which one is harder, in different words each day. No more than two texts may begin with the same two words. Call a slope harder only if its colour is harder: green, then blue, red and black. If you write a slope's colour, copy it from the JSON. Do not compare slopes of the same colour with each other, and never call slopes equally hard.
 - Some slopes have a "note". Use it where it helps the guest. Say something special about a slope, such as the best time of day, only if its own note says so, in your own words. Never write about the note itself.
 - Use each slope once in the week if you can, and give every day a different title.
 - All slopes on the list are in Val Thorens. Never write about another valley or village, unless you picked skiing to the next valley that day.
@@ -100,7 +100,7 @@ const GENTLE=/\b(easy|gentle|leichte?[nmrs]?|sanfte?[nmrs]?|einfache?[nmrs]?)\b/
 const COLOURS={green:/\bgreen\b|(?<!\p{L})grüne?[nmrs]?(?!\p{L})/iu,blue:/\bblue\b|\bblaue?[nmrs]?\b/i,red:/\bred\b|\brote?[nmrs]?\b/i,black:/\bblack\b|\bschwarze?[nmrs]?\b/i}
 const HARDER='(?:harder|more (?:challenging|demanding|difficult)|(?:anspruchsvoller|schwerer|schwieriger)e[nr]?)',MORNING=/\bbest\b[^.;]*\bmorning|(vormittag|morgen)[^.;]*(schön|best)|(schön|best)[^.;]*(vormittag|morgen)/i
 // Words that need a reason in the facts of that day.
-const REASON=[[/\b(ridge|glacier|forest|couloir|summit|peaks?)\b|(?<!\p{L})(Grat|Gletscher|Wald|Gipfel)/iu,'a summit, ridge, glacier or forest'],[/scenic|\bviews?\b|panoram|aussicht/i,'a view'],[/\bouting\b|\bexcursion\b|Ausflug/i,'an outing']]
+const REASON=[[/\b(ridge|glacier|forest|couloir|summit|peaks?)\b|(?<!\p{L})(Grat|Gletscher|Wald|Gipfel)/iu,'a summit, ridge, glacier or forest'],[/scenic|\bviews?\b|panoram|aussicht/i,'a view'],[/\bouting\b|\bexcursion\b|Ausflug/i,'an outing'],[/\bvalleys?\b|(?<!\p{L})T(al|äler)(?!\p{L})/iu,'a valley']]
 const mentions=(text,name)=>new RegExp('(?<![\\p{L}\\d])'+escape(name)+'(?![\\p{L}\\d])','u').test(text)
 export function check(f,p,allNames){
  const want=planned(f),bad=[],spots=f.knowledge.filter(k=>k.place),named=[...spots.map(k=>k.place),...f.activities.flatMap(a=>[a.name.en,a.name.de]),'2 Combes','3 Vallées'],used=new Map(),slopes=Object.fromEntries(f.slopes.map(s=>[s.id,s])),acts=Object.fromEntries(f.activities.map(a=>[a.id,a]))
@@ -145,6 +145,14 @@ export function check(f,p,allNames){
   }else if(/Menuires|Courchevel/i.test(said(d)))bad.push(at+': the next valley is Méribel, do not name another village')
   if(/morning|vormittag|morgen/i.test(title)&&!picks.some(s=>MORNING.test(s.note?.en||'')))bad.push(at+': the title speaks of the morning, but no slope of that day has a note about it')
   const lowest=Math.min(...picks.map(s=>ORDER.indexOf(s.colour))),noted=picks.filter(s=>MORNING.test(s.note?.en||'')).length
+  // A colour in the text must be the colour of that slope. "Green runs" may also come from a fact, such as the way to a restaurant.
+  const facts=JSON.stringify(f.knowledge.filter(k=>d.facts?.includes(k.id)))
+  for(const l of ['en','de'])for(const [c,word] of Object.entries(COLOURS)){
+   const t=d.text?.[l]||'',n=picks.filter(s=>s.colour===c).length,w=word.source
+   if(!n&&word.test(t)&&!word.test(facts))bad.push(`${at} (${l}): writes about a ${c} slope, but none of that day is ${c}`)
+   if(n<2&&new RegExp(`(?<!\\p{L})(both|two|beiden?|zwei)(?!\\p{L})[^.;,]{0,25}(?:${w}|\\bblues\\b)`,'iu').test(t)&&(c==='blue'||word.test(t)))bad.push(`${at} (${l}): says that two slopes are ${c}, but only ${n} of that day ${n===1?'is':'are'}`)
+   for(const s of picks)if(s.colour!==c&&new RegExp(`(?:${w})\\s+(?:(?:slope|run|piste|abfahrt)\\s+)?${escape(s.name)}(?![\\p{L}\\d])`,'iu').test(t))bad.push(`${at} (${l}): calls ${s.name} ${c}, but it is ${s.colour}`)
+  }
   for(const l of ['en','de']){
    const text=`${d.title?.[l]}. ${d.text?.[l]}`,other=l==='en'?'de':'en'
    for(const s of picks)if(ORDER.indexOf(s.colour)===lowest&&new RegExp(HARDER+'\\s+(?:\\p{L}+\\s+){0,2}'+escape(s.name)+'(?![\\p{L}\\d])','iu').test(text))bad.push(`${at} (${l}): calls ${s.name} harder, but no slope of that day is easier`)
