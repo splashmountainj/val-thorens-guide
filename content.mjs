@@ -15,7 +15,7 @@ const TABLES={
  slope_notes:`name TEXT PRIMARY KEY,${two('note')},${FROM}`,
  activities:`id TEXT PRIMARY KEY,${two('name')},${two('about')},${two('check')},book TEXT NOT NULL,needs_skis INTEGER NOT NULL,indoor INTEGER NOT NULL,needs_pass TEXT REFERENCES ski_areas(id),suits TEXT CHECK(suits IN('children','adults')),track_kind TEXT,track_name TEXT,url TEXT NOT NULL,card TEXT CHECK(card IN('children','relax')),${FROM}`,
  activity_cards:`number INTEGER PRIMARY KEY,${two('title')},${two('text')},${two('link')},url TEXT NOT NULL,${FROM}`,
- spots:`id TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(kind IN('restaurant','lunch','bar','club')),name TEXT NOT NULL,${two('about')},url TEXT NOT NULL,${FROM}`,
+ spots:`id TEXT PRIMARY KEY,kind TEXT NOT NULL CHECK(kind IN('restaurant','lunch','bar','club')),name TEXT NOT NULL,sector TEXT,${two('about')},url TEXT NOT NULL,${FROM}`,
  facts:`id TEXT PRIMARY KEY,topic TEXT NOT NULL,title_en TEXT,title_de TEXT,${two('text')},url TEXT,${FROM}`,
  usual_days:'day TEXT PRIMARY KEY,high_c INTEGER NOT NULL,low_c INTEGER NOT NULL,snow_winters INTEGER NOT NULL',
  usual_months:'month INTEGER PRIMARY KEY,high_c INTEGER NOT NULL,low_c INTEGER NOT NULL'
