@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {copyDb} from './copy-db.mjs'
 if(!process.env.OPENAI_API_KEY){console.log('There is no secret OPENAI_API_KEY in this repository yet. The page keeps the standard plans.');process.exit(0)}
-process.env.AI_TRIES??='4' // Nobody waits for these plans, so the AI may try more often than on the page.
+process.env.AI_TRIES??='6' // Nobody waits for these plans, so the AI may try more often than on the page.
 const {answer,facts}=await import('./plan.mjs')
 const data=JSON.parse(fs.readFileSync('data.json','utf8')),old=JSON.parse(fs.readFileSync('plans.json','utf8')),plans={}
 const search=new DatabaseSync(':memory:');search.exec("CREATE VIRTUAL TABLE search USING fts5(id UNINDEXED,kind UNINDEXED,title,en,de,tokenize='unicode61 remove_diacritics 2')")

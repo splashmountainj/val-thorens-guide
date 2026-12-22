@@ -68,8 +68,9 @@ function search(db,f,started,late){
 const planned=f=>f.days.filter(d=>d.kind==='ski'||d.kind==='rest')
 const RULES=`You write a ski week in Val Thorens for a Ski-France guest. Use only the JSON you are given.
 - Return one entry for every item in "days", in the same order and with the same date.
-- You do not know how well anyone skis. On a "ski" day pick two or three slopes in one sector: always at least one green or blue slope, and a harder one if the sector has it. In "text", say which slope to start on and which one is harder, in different words each day. No more than two texts may begin with the same two words.
-- Some slopes have a "note". Use it where it helps the guest.
+- You do not know how well anyone skis. On a "ski" day pick two or three slopes that all have the same "sector": always at least one green or blue slope, and a harder one if the sector has it. In "text", say which slope to start on and which one is harder, in different words each day. No more than two texts may begin with the same two words. Call a slope harder only if its colour is harder: green, then blue, red and black. Two blue slopes are equally hard.
+- Some slopes have a "note". Use it where it helps the guest. Say something special about a slope, such as the best time of day, only if its own note says so.
+- Use each slope once in the week if you can, and give every day a different title.
 - All slopes on the list are in Val Thorens. Never write about another valley or village, unless you picked skiing to the next valley that day.
 - Pick at most one black slope a day, and none on the first two ski days. Say that black slopes are for advanced skiers only.
 - Use as many different slopes over the week as you can.
@@ -82,7 +83,7 @@ const RULES=`You write a ski week in Val Thorens for a Ski-France guest. Use onl
 - Some of the "knowledge" is about restaurants, bars and clubs. Suggest one on two or three days of the week, each only once, by its exact name. Say in a few words what it is like, and list its id in "facts" that day. If it has a "sector", it is on the slopes there: suggest it only on a day with slopes in that sector. Do not suggest any other place to eat or go out.
 - "title" is two to five words and fits all slopes of the day: no slope colours, and never "easy" or "gentle" on a day with a red or black slope. "text" is one or two short sentences to the guest, using "you". "intro" is one short sentence about the week.
 - Write "title", "text" and "intro" twice, in English ("en") and in German ("de"), with the same meaning. In German use "Sie".
-- In "text", name only the slopes, the activity and the place to eat or go out that you picked for that day, exactly as written in the JSON. Activities have an English and a German name. "ski lesson" is in lower case inside an English sentence.
+- In "text", name only the slopes, the activity and the place to eat or go out that you picked for that day, exactly as written in the JSON. Activities have an English and a German name. Use the German name in German texts. "ski lesson" is in lower case inside an English sentence.
 - Never use digits. Never mention prices, times, distances or ages. Never say that something will be open or is safe.
 - You do not know who in the group skis or how old anyone is, so do not guess.
 - Write plainly and kindly, without exclamation marks.`
@@ -97,6 +98,7 @@ const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 const AWAY=/\b(next|other|another|neighbou?ring|across the) valley\b|Nachbartal|(nächst|ander|benachbart)e[nmrs]? Tal(?!\p{L})|Menuires|Méribel|Courchevel/iu
 const GENTLE=/\b(easy|gentle|leichte?[nmrs]?|sanfte?[nmrs]?|einfache?[nmrs]?)\b/i
 const COLOURS={green:/\bgreen\b|(?<!\p{L})grüne?[nmrs]?(?!\p{L})/iu,blue:/\bblue\b|\bblaue?[nmrs]?\b/i,red:/\bred\b|\brote?[nmrs]?\b/i,black:/\bblack\b|\bschwarze?[nmrs]?\b/i}
+const HARDER='(?:harder|more (?:challenging|demanding|difficult)|(?:anspruchsvoller|schwerer|schwieriger)e[nr]?)',MORNING=/\bbest\b[^.;]*\bmorning|(vormittag|morgen)[^.;]*(schön|best)|(schön|best)[^.;]*(vormittag|morgen)/i
 const mentions=(text,name)=>new RegExp('(?<![\\p{L}\\d])'+escape(name)+'(?![\\p{L}\\d])','u').test(text)
 export function check(f,p,allNames){
  const want=planned(f),bad=[],spots=f.knowledge.filter(k=>k.place),named=[...spots.map(k=>k.place),...f.activities.flatMap(a=>[a.name.en,a.name.de]),'2 Combes','3 Vallées'],used=new Map(),slopes=Object.fromEntries(f.slopes.map(s=>[s.id,s])),acts=Object.fromEntries(f.activities.map(a=>[a.id,a]))
@@ -118,13 +120,21 @@ export function check(f,p,allNames){
   if(new Set(d.slopes).size!==d.slopes.length||d.slopes.some(s=>!slopes[s]))bad.push(at+': a slope that is not on the list')
   const picks=d.slopes.map(s=>slopes[s]).filter(Boolean),blacks=picks.filter(s=>s.colour==='black').length
   if(picks.length&&!picks.some(easy)&&f.slopes.some(easy))bad.push(at+': no green or blue slope')
-  if(new Set(picks.map(s=>s.sector)).size>1)bad.push(at+': slopes in different sectors')
+  if(new Set(picks.map(s=>s.sector)).size>1)bad.push(at+': slopes in different sectors, '+picks.map(s=>`${s.name} is in ${s.sector}`).join(', '))
   if(blacks>1||blacks&&skiDay<2)bad.push(at+': too many black slopes, or a black slope too early')
   if(ski)skiDay++
   if(d.activity!=='none'&&!acts[d.activity])bad.push(at+': an activity that is not on the list')
   if((d.facts||[]).some(id=>id!=='none'&&!f.knowledge.some(k=>k.id===id)))bad.push(at+': a fact that is not on the list')
   for(const k of spots)if(!(d.facts||[]).includes(k.id)&&mentions(`${d.text?.en} ${d.text?.de}`,k.place))bad.push(`${at}: names ${k.place} without its id in "facts"`)
   for(const k of spots)if(k.sector&&(d.facts||[]).includes(k.id)&&!picks.some(s=>s.sector===k.sector))bad.push(`${at}: ${k.place} is in the sector ${k.sector}, but the slopes of that day are not`)
+  const lowest=Math.min(...picks.map(s=>ORDER.indexOf(s.colour))),noted=picks.filter(s=>MORNING.test(s.note?.en||'')).length
+  for(const l of ['en','de']){
+   const text=`${d.title?.[l]}. ${d.text?.[l]}`,other=l==='en'?'de':'en'
+   for(const s of picks)if(ORDER.indexOf(s.colour)===lowest&&new RegExp(HARDER+'\\s+(?:\\p{L}+\\s+){0,2}'+escape(s.name)+'(?![\\p{L}\\d])','iu').test(text))bad.push(`${at} (${l}): calls ${s.name} harder, but no slope of that day is easier`)
+   if(MORNING.test(d.text?.[l]||'')&&noted<(/\b(both|beide)\b/i.test(d.text[l])?2:1))bad.push(`${at} (${l}): says that a slope is best in the morning, but its note does not`)
+   if(l==='de'&&/ski lesson/i.test(text))bad.push(`${at} (de): uses "ski lesson", write "Skikurs"`)
+   for(const a of f.activities)if(a.id!=='lesson'&&a.name.en.toLowerCase()!==a.name.de.toLowerCase()&&text.toLowerCase().includes(a.name[other].toLowerCase())&&!text.toLowerCase().includes(a.name[l].toLowerCase()))bad.push(`${at} (${l}): uses "${a.name[other]}", write "${a.name[l]}"`)
+  }
   if(d.activity!=='valleys'&&AWAY.test(said(d)))bad.push(at+': speaks of another valley, but all slopes of that day are in Val Thorens')
   const title=`${d.title?.en} ${d.title?.de}`
   if(GENTLE.test(title)&&picks.some(s=>!easy(s)))bad.push(at+': the title says easy, but the day has a red or black slope')
@@ -145,6 +155,16 @@ export function dull(f,p){
   if(days.length>1)out.push(`${k.place} comes on ${days.length} days, suggest it once`)
   for(const d of days)if(!mentions(d.text.en,k.place)||!mentions(d.text.de,k.place))out.push(`${d.date}: ${k.id} is in "facts", but the text does not name ${k.place}`)
  }
+ const times={},titles={}
+ for(const d of ski){
+  titles[d.title.en]=(titles[d.title.en]||0)+1
+  for(const id of d.slopes){
+   const s=f.slopes.find(s=>s.id===id);times[id]=(times[id]||0)+1
+   if(!mentions(d.text.en,s.name)||!mentions(d.text.de,s.name))out.push(`${d.date}: the text does not name ${s.name} exactly like this in both languages`)
+  }
+ }
+ for(const [t,n] of Object.entries(titles))if(n>1)out.push(`${n} days have the title "${t}"`)
+ for(const [id,n] of Object.entries(times)){const s=f.slopes.find(s=>s.id===id),free=f.slopes.filter(x=>x.sector===s.sector&&x.colour===s.colour&&!times[x.id]);if(n>1&&free.length)out.push(`${s.name} comes on ${n} days, use ${free.slice(0,3).map(x=>x.name).join(' or ')} instead once`)}
  const eat=Math.min(2,spots.length,ski.length),out2=had.filter(([,days])=>days.length).length
  if(out2<eat)out.push(`Only ${out2} of the restaurants and bars are suggested, use at least ${eat}`)
  const more=f.activities.filter(a=>!['lesson','valleys'].includes(a.id)).length,want=Math.min(2,more,Math.floor(ski.length/2)),got=ski.filter(d=>!['none','lesson','valleys'].includes(d.activity)).length
