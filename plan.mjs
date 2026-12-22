@@ -72,17 +72,17 @@ const RULES=`You write a ski week in Val Thorens for a Ski-France guest. Use onl
 - Some slopes have a "note". Use it where it helps the guest. Say something special about a slope, such as the best time of day, only if its own note says so.
 - Use each slope once in the week if you can, and give every day a different title.
 - All slopes on the list are in Val Thorens. Never write about another valley or village, unless you picked skiing to the next valley that day.
-- Pick at most one black slope a day, and none on the first two ski days. Say that black slopes are for advanced skiers only.
+- Pick at most one black slope a day, and none on the first two ski days. On that day, and only on that day, say that the black slope is for advanced skiers only.
 - Use as many different slopes over the week as you can.
 - On a "rest" day pick no slopes and one activity that needs no skis.
-- If skiing to the next valley is on the list, the guest paid for it. Always give it a day of its own in the second half of the week, with one or two easy slopes to warm up.
-- Pick at most one activity a day, or "none". Use each activity once. Besides the ski lesson, give at least two ski days an activity, because the week should be more than skiing. Say what it is like in a few words. Prefer the activities at the top of the list, they suit the group better.
+- If skiing to the next valley is on the list, the guest paid for it. Always give it a day of its own in the second half of the week, with one or two green or blue slopes to warm up and nothing harder. The title and the text are about the trip.
+- Pick at most one activity a day, or "none". Use each activity once. Besides the ski lesson, give at least two ski days an activity, because the week should be more than skiing. Name it in the text and say what it is like in a few words. Prefer the activities at the top of the list, they suit the group better.
 - If the ski lesson is on the list, put it on the first ski day, for anyone in the group who wants one.
 - If a day has a forecast with snow, rain, fog or storm, prefer an indoor activity. Never mention the weather on a day without a forecast.
 - "knowledge" has facts from the guide's own database that fit this booking. Use one where it helps the guest that day, in your own words, and add nothing to it. In "facts", list the ids of the ones you used that day, or "none".
 - Some of the "knowledge" is about restaurants, bars and clubs. Suggest one on two or three days of the week, each only once, by its exact name. Say in a few words what it is like, and list its id in "facts" that day. If it has a "sector", it is on the slopes there: suggest it only on a day with slopes in that sector. Do not suggest any other place to eat or go out.
 - "title" is two to five words and fits all slopes of the day: no slope colours, and never "easy" or "gentle" on a day with a red or black slope. "text" is one or two short sentences to the guest, using "you". "intro" is one short sentence about the week.
-- Write "title", "text" and "intro" twice, in English ("en") and in German ("de"), with the same meaning. In German use "Sie".
+- Write "title", "text" and "intro" twice, in English ("en") and in German ("de"), with the same meaning: the German text leaves nothing out. In German use "Sie", and treat slope names as feminine ("die Dalles", "an der Dalles"). Keep "text" under 300 characters in both languages.
 - In "text", name only the slopes, the activity and the place to eat or go out that you picked for that day, exactly as written in the JSON. Activities have an English and a German name. Use the German name in German texts. "ski lesson" is in lower case inside an English sentence.
 - Never use digits. Never mention prices, times, distances or ages. Never say that something will be open or is safe.
 - You do not know who in the group skis or how old anyone is, so do not guess.
@@ -104,7 +104,7 @@ export function check(f,p,allNames){
  const want=planned(f),bad=[],spots=f.knowledge.filter(k=>k.place),named=[...spots.map(k=>k.place),...f.activities.flatMap(a=>[a.name.en,a.name.de]),'2 Combes','3 Vallées'],used=new Map(),slopes=Object.fromEntries(f.slopes.map(s=>[s.id,s])),acts=Object.fromEntries(f.activities.map(a=>[a.id,a]))
  const wording=(where,both,max)=>{for(const l of ['en','de']){
   const s=both?.[l],at=`${where} (${l})`
-  if(typeof s!=='string'||!s.trim()||s.length>max){bad.push(at+': missing or too long');continue}
+  if(typeof s!=='string'||!s.trim()||s.length>max+(l==='de'&&max>300?60:0)){bad.push(`${at}: missing, or longer than ${max} characters`);continue}
   if(/\d/.test(named.reduce((t,n)=>t.replaceAll(n,''),s)))bad.push(at+': contains a number')
   if(/will be open|is open|are open|guarantee|\bsafe\b|\b(ist|sind|hat|haben) (geöffnet|offen|auf)\b|garantier|\bsicher\b|€/i.test(s))bad.push(at+': makes a promise')
  }}
@@ -127,6 +127,13 @@ export function check(f,p,allNames){
   if((d.facts||[]).some(id=>id!=='none'&&!f.knowledge.some(k=>k.id===id)))bad.push(at+': a fact that is not on the list')
   for(const k of spots)if(!(d.facts||[]).includes(k.id)&&mentions(`${d.text?.en} ${d.text?.de}`,k.place))bad.push(`${at}: names ${k.place} without its id in "facts"`)
   for(const k of spots)if(k.sector&&(d.facts||[]).includes(k.id)&&!picks.some(s=>s.sector===k.sector))bad.push(`${at}: ${k.place} is in the sector ${k.sector}, but the slopes of that day are not`)
+  const title=`${d.title?.en} ${d.title?.de}`
+  if(!blacks&&/black (slope|run)s?|schwarze[nr]? (Piste|Abfahrt)/i.test(said(d)))bad.push(at+': writes about black slopes, but that day has none')
+  if(d.activity==='valleys'){
+   if(picks.length>2||!picks.every(easy))bad.push(at+': the day with the trip to the next valley needs one or two green or blue slopes and nothing harder')
+   for(const l of ['en','de'])if(!AWAY.test(`${d.title?.[l]} ${d.text?.[l]}`))bad.push(`${at} (${l}): the text does not speak of the trip to the next valley`)
+  }
+  if(/morning|vormittag|morgen/i.test(title)&&!picks.some(s=>MORNING.test(s.note?.en||'')))bad.push(at+': the title speaks of the morning, but no slope of that day has a note about it')
   const lowest=Math.min(...picks.map(s=>ORDER.indexOf(s.colour))),noted=picks.filter(s=>MORNING.test(s.note?.en||'')).length
   for(const l of ['en','de']){
    const text=`${d.title?.[l]}. ${d.text?.[l]}`,other=l==='en'?'de':'en'
@@ -136,7 +143,6 @@ export function check(f,p,allNames){
    for(const a of f.activities)if(a.id!=='lesson'&&a.name.en.toLowerCase()!==a.name.de.toLowerCase()&&text.toLowerCase().includes(a.name[other].toLowerCase())&&!text.toLowerCase().includes(a.name[l].toLowerCase()))bad.push(`${at} (${l}): uses "${a.name[other]}", write "${a.name[l]}"`)
   }
   if(d.activity!=='valleys'&&AWAY.test(said(d)))bad.push(at+': speaks of another valley, but all slopes of that day are in Val Thorens')
-  const title=`${d.title?.en} ${d.title?.de}`
   if(GENTLE.test(title)&&picks.some(s=>!easy(s)))bad.push(at+': the title says easy, but the day has a red or black slope')
   for(const [c,word] of Object.entries(COLOURS))if(word.test(title)&&picks.some(s=>s.colour!==c))bad.push(`${at}: the title says ${c}, but not all slopes of that day are ${c}`)
   if(!ski&&(d.activity==='none'||acts[d.activity]?.skis))bad.push(at+': a day without skis needs an activity without skis')
@@ -162,6 +168,12 @@ export function dull(f,p){
    const s=f.slopes.find(s=>s.id===id);times[id]=(times[id]||0)+1
    if(!mentions(d.text.en,s.name)||!mentions(d.text.de,s.name))out.push(`${d.date}: the text does not name ${s.name} exactly like this in both languages`)
   }
+ }
+ for(const d of p.days){
+  const a=f.activities.find(a=>a.id===d.activity),areas=new Set(f.slopes.map(s=>s.sector))
+  if(a&&a.id!=='valleys')for(const l of ['en','de'])if(!(a.id==='lesson'?/lesson|Skikurs|Skistunde/i.test(d.text[l]):d.text[l].toLowerCase().includes(a.name[l].toLowerCase())))out.push(`${d.date} (${l}): the text does not name the activity "${a.name[l]}"`)
+  if(/\bschool\b/i.test(d.text.en)!==/skischule/i.test(d.text.de))out.push(`${d.date}: the English and the German text do not say the same about the ski school`)
+  for(const id of d.slopes){const s=f.slopes.find(s=>s.id===id);if(!areas.has(s.name)&&new RegExp('(?<!\\p{L})(am|im|zum|vom|beim|das) '+escape(s.name)+'(?![\\p{L}\\d])','iu').test(d.text.de))out.push(`${d.date} (de): slope names are feminine, write "die ${s.name}" or "an der ${s.name}"`)}
  }
  for(const [t,n] of Object.entries(titles))if(n>1)out.push(`${n} days have the title "${t}"`)
  for(const [id,n] of Object.entries(times)){const s=f.slopes.find(s=>s.id===id),free=f.slopes.filter(x=>x.sector===s.sector&&x.colour===s.colour&&!times[x.id]);if(n>1&&free.length)out.push(`${s.name} comes on ${n} days, use ${free.slice(0,3).map(x=>x.name).join(' or ')} instead once`)}
