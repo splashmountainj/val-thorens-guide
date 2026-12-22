@@ -101,6 +101,7 @@ const COLOURS={green:/\bgreen\b|(?<!\p{L})grüne?[nmrs]?(?!\p{L})/iu,blue:/\bblu
 const HARDER='(?:harder|more (?:challenging|demanding|difficult)|(?:anspruchsvoller|schwerer|schwieriger)e[nr]?)',MORNING=/\bbest\b[^.;]*\bmorning|(vormittag|morgen)[^.;]*(schön|best)|(schön|best)[^.;]*(vormittag|morgen)/i
 // Words that need a reason in the facts of that day.
 const REASON=[[/\b(ridge|glacier|forest|couloir|summit|peaks?)\b|(?<!\p{L})(Grat|Gletscher|Wald|Gipfel)/iu,'a summit, ridge, glacier or forest'],[/scenic|\bviews?\b|panoram|aussicht/i,'a view'],[/\bouting\b|\bexcursion\b|Ausflug/i,'an outing'],[/\bvalleys?\b|(?<!\p{L})T(al|äler)(?!\p{L})/iu,'a valley']]
+const HOME=/\b(back|down) (to|into|towards?) the village|zurück (zum|in den|ins) (Ort|Dorf)/i
 const mentions=(text,name)=>new RegExp('(?<![\\p{L}\\d])'+escape(name)+'(?![\\p{L}\\d])','u').test(text)
 export function check(f,p,allNames){
  const want=planned(f),bad=[],spots=f.knowledge.filter(k=>k.place),named=[...spots.map(k=>k.place),...f.activities.flatMap(a=>[a.name.en,a.name.de]),'2 Combes','3 Vallées'],used=new Map(),slopes=Object.fromEntries(f.slopes.map(s=>[s.id,s])),acts=Object.fromEntries(f.activities.map(a=>[a.id,a]))
@@ -145,6 +146,12 @@ export function check(f,p,allNames){
   }else if(/Menuires|Courchevel/i.test(said(d)))bad.push(at+': the next valley is Méribel, do not name another village')
   if(/morning|vormittag|morgen/i.test(title)&&!picks.some(s=>MORNING.test(s.note?.en||'')))bad.push(at+': the title speaks of the morning, but no slope of that day has a note about it')
   const lowest=Math.min(...picks.map(s=>ORDER.indexOf(s.colour))),noted=picks.filter(s=>MORNING.test(s.note?.en||'')).length
+  // Only some slopes lead back to the village. The words belong to the slope that was named last before them.
+  for(const l of ['en','de'])for(const part of (d.text?.[l]||'').split(/[.;]\s/)){
+   const m=HOME.exec(part);if(!m)continue
+   const last=picks.map(s=>[part.slice(0,m.index).lastIndexOf(s.name),s]).filter(([i])=>i>=0).sort((a,b)=>b[0]-a[0])[0]?.[1]
+   if(last&&!HOME.test(last.note?.[l]||''))bad.push(`${at} (${l}): says that ${last.name} leads back to the village, but its note does not`)
+  }
   // A colour in the text must be the colour of that slope. "Green runs" may also come from a fact, such as the way to a restaurant.
   const facts=JSON.stringify(f.knowledge.filter(k=>d.facts?.includes(k.id)))
   for(const l of ['en','de'])for(const [c,word] of Object.entries(COLOURS)){
