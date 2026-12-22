@@ -1,0 +1,208 @@
+// Turns a Ski-France booking and the guide's own database into a day-by-day plan.
+// 1. Normal code collects the facts.  2. One AI call picks from them and writes the text.  3. Normal code checks the answer.
+// Every text is written in English and German at once, so a change of language never changes the plan.
+// If the AI is not set up, not reachable or breaks a rule twice, the guest gets a standard plan built by code.
+import {createHash} from 'node:crypto'
+import fs from 'node:fs'
+import {current} from './places.mjs'
+// The booking does not say how well anyone skis, so every ski day gets an easier slope and usually a harder one.
+export const easy=s=>s.colour==='green'||s.colour==='blue'
+const ORDER=['green','blue','red','black']
+const FULL_CLOSES='2027-04-18',DAY=864e5
+const model=process.env.OPENAI_MODEL||'gpt-6-luna',base=process.env.OPENAI_BASE_URL||'https://api.openai.com/v1'
+const paris=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}),weekday=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'long'})
+export const today=()=>paris.format(Date.now())
+
+export function facts(db,booking,weekly,now=today()){
+ const {arrival,departure,guests}=booking.stay,passes=booking.ski_passes,sum=c=>passes.filter(p=>!c||p.category===c).reduce((n,p)=>n+p.people,0)
+ const group={guests,adult_passes:sum('adult'),child_passes:sum('child'),people_on_family_passes:sum('family'),guests_without_pass:Math.max(0,guests-sum())}
+ const staying=arrival<=now&&now<=departure,full=passes.some(p=>p.area==='Les 3 Vallées')
+ const passDays=passes.length?Math.max(...passes.map(p=>p.days)):6
+ const dates=[];for(let t=Date.parse(arrival);t<=Date.parse(departure);t+=DAY)dates.push(new Date(t).toISOString().slice(0,10))
+ const inside=dates.slice(1,-1),rest=inside.length-passDays
+ // A pass with fewer days than the stay leaves days without skiing. They go in the middle of the week.
+ const off=new Set(rest>0?inside.slice(Math.ceil((inside.length-rest)/2),Math.ceil((inside.length-rest)/2)+rest):[])
+ const sky=Object.fromEntries((weekly||[]).map(d=>[paris.format(d.t),d]))
+ const all=dates.map(date=>{
+  const w=sky[date],kind=date===arrival?'arrival':date===departure?'departure':off.has(date)?'rest':'ski'
+  return {date,weekday:weekday.format(Date.parse(date)),kind,...w?{forecast:{high_c:Math.round(w.high),low_c:Math.round(w.low),new_snow_cm:Math.round(w.snow),sky:w.code>=95?'storm':[71,73,75,77,85,86].includes(w.code)?'snow':w.code>=51?'rain':w.code>=45?'fog':w.code===3?'overcast':'sunny or partly sunny'}}:{}}
+ })
+ // Days that are already over are not planned any more, but the standard plan counts them so that it does not start again.
+ const days=all.filter(d=>d.date>=now),past=all.filter(d=>d.date<now&&(d.kind==='ski'||d.kind==='rest')),started=past.some(d=>d.kind==='ski')
+ const places=current(db),notes=Object.fromEntries(db.prepare('SELECT * FROM slope_notes').all().map(r=>[r.name,{en:r.note,de:r.note_de}]))
+ // Closed is never recommended. Before the trip, a place that opens later in the season may be.
+ const allowed=s=>s==='open'||s==='later'&&!staying
+ const slopes=places.filter(p=>p.kind==='slope'&&p.sector!=='Fun zone'&&allowed(p.state)&&!/^(stade|accès|traversée|bd) ?/i.test(p.name))
+  .map(p=>({id:p.id,name:p.name,colour:p.colour,sector:p.sector,...notes[p.name]?{note:notes[p.name]}:{}}))
+ const children=group.child_passes+group.people_on_family_passes>0
+ // The passes show whether children come along, so their activities go first, or the ones for adults do.
+ const suits=a=>a.pass==='full'?2:a.group===(children?'children':'adults')?1:a.group==='adults'?-1:0
+ const activities=db.prepare('SELECT id,facts FROM activities').all().map(r=>({id:r.id,...JSON.parse(r.facts)})).filter(a=>{
+  if(a.pass==='full'&&!(full&&departure<=FULL_CLOSES))return false
+  if(a.group==='children'&&!children||a.id==='lesson'&&started)return false
+  if(!a.track)return true
+  const p=places.find(p=>p.kind===a.track[0]&&p.name===a.track[1]);return !p||p.state==='unknown'||allowed(p.state)
+ }).toSorted((a,b)=>suits(b)-suits(a))
+ return {staying,group,children,days,past,slopes,activities,passes:{bought:passes.length>0,full}}
+}
+
+const planned=f=>f.days.filter(d=>d.kind==='ski'||d.kind==='rest')
+const RULES=`You write a ski week in Val Thorens for a Ski-France guest. Use only the JSON you are given.
+- Return one entry for every item in "days", in the same order and with the same date.
+- You do not know how well anyone skis. On a "ski" day pick two or three slopes in one sector: always at least one green or blue slope, and a harder one if the sector has it. In "text", say which slope to start on and which one is harder.
+- Pick at most one black slope a day, and none on the first two ski days. Say that black slopes are for advanced skiers only.
+- Use as many different slopes over the week as you can.
+- On a "rest" day pick no slopes and one activity that needs no skis.
+- If skiing to the next valley is on the list, give it a day of its own in the second half of the week, with one or two easy slopes to warm up.
+- Pick at most one activity a day, or "none". Use each activity once. Prefer the activities at the top of the list, they suit the group better.
+- If the ski lesson is on the list, put it on the first ski day, for anyone in the group who wants one.
+- If a day has a forecast with snow, rain, fog or storm, prefer an indoor activity. Never mention the weather on a day without a forecast.
+- "title" is two to five words. "text" is one or two short sentences to the guest, using "you". "intro" is one short sentence about the week.
+- Write "title", "text" and "intro" twice, in English ("en") and in German ("de"), with the same meaning. In German use "Sie".
+- In "text", name only the slopes and the activity you picked for that day, exactly as written in the JSON. Activities have an English and a German name.
+- Never use digits. Never mention prices, times, distances or ages. Never say that something will be open or is safe.
+- You do not know who in the group skis or how old anyone is, so do not guess.
+- Write plainly and kindly, without exclamation marks.`
+const both={type:'object',additionalProperties:false,required:['en','de'],properties:{en:{type:'string'},de:{type:'string'}}}
+const schema=f=>({type:'object',additionalProperties:false,required:['intro','days'],properties:{intro:both,days:{type:'array',items:{type:'object',additionalProperties:false,required:['date','title','slopes','activity','text'],properties:{
+ date:{type:'string',enum:planned(f).map(d=>d.date)},title:both,slopes:{type:'array',items:{type:'string',enum:f.slopes.map(s=>s.id)}},activity:{type:'string',enum:['none',...f.activities.map(a=>a.id)]},text:both}}}}})
+// What the AI sees. There is no name, booking number, country or accommodation in it.
+export const forAI=f=>({group:f.group,days:planned(f).map(({kind,...d})=>({...d,kind})),slopes:f.slopes,activities:f.activities.map(({id,name,about,check,indoor,skis})=>({id,name,about,check,indoor:!!indoor,needs_skis:!!skis}))})
+
+const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+const mentions=(text,name)=>new RegExp('(?<![\\p{L}\\d])'+escape(name)+'(?![\\p{L}\\d])','u').test(text)
+export function check(f,p,allNames){
+ const want=planned(f),bad=[],used=new Map(),slopes=Object.fromEntries(f.slopes.map(s=>[s.id,s])),acts=Object.fromEntries(f.activities.map(a=>[a.id,a]))
+ const wording=(where,both,max)=>{for(const l of ['en','de']){
+  const s=both?.[l],at=`${where} (${l})`
+  if(typeof s!=='string'||!s.trim()||s.length>max){bad.push(at+': missing or too long');continue}
+  if(/\d/.test(s.replaceAll('2 Combes','').replaceAll('3 Vallées','')))bad.push(at+': contains a number')
+  if(/will be open|is open|are open|guarantee|\bsafe\b|\b(ist|sind|hat|haben) (geöffnet|offen|auf)\b|garantier|\bsicher\b|€/i.test(s))bad.push(at+': makes a promise')
+ }}
+ if(!Array.isArray(p?.days)||p.days.map(d=>d.date).join()!==want.map(d=>d.date).join())return ['The days do not match the stay']
+ wording('intro',p.intro,260)
+ let skiDay=f.past.filter(d=>d.kind==='ski').length
+ p.days.forEach((d,i)=>{
+  const ski=want[i].kind==='ski',at=d.date
+  if(ski&&f.slopes.length?d.slopes.length<1||d.slopes.length>3:d.slopes.length)bad.push(at+': wrong number of slopes')
+  if(new Set(d.slopes).size!==d.slopes.length||d.slopes.some(s=>!slopes[s]))bad.push(at+': a slope that is not on the list')
+  const picks=d.slopes.map(s=>slopes[s]).filter(Boolean),blacks=picks.filter(s=>s.colour==='black').length
+  if(picks.length&&!picks.some(easy)&&f.slopes.some(easy))bad.push(at+': no green or blue slope')
+  if(new Set(picks.map(s=>s.sector)).size>1)bad.push(at+': slopes in different sectors')
+  if(blacks>1||blacks&&skiDay<2)bad.push(at+': too many black slopes, or a black slope too early')
+  if(ski)skiDay++
+  if(d.activity!=='none'&&!acts[d.activity])bad.push(at+': an activity that is not on the list')
+  if(!ski&&(d.activity==='none'||acts[d.activity]?.skis))bad.push(at+': a day without skis needs an activity without skis')
+  if(d.activity!=='none'){if(used.has(d.activity))bad.push(at+': an activity comes twice');used.set(d.activity,1)}
+  wording(at+' title',d.title,52);wording(at+' text',d.text,340)
+  const mine=[...d.slopes.map(s=>slopes[s]?.name),acts[d.activity]?.name.en,acts[d.activity]?.name.de].filter(Boolean)
+  const rest=mine.reduce((t,n)=>t.replaceAll(n,' '),`${d.title?.en} ${d.text?.en} ${d.title?.de} ${d.text?.de}`)
+  for(const n of allNames)if(!mine.includes(n)&&mentions(rest,n))bad.push(`${at}: names ${n}, which is not planned that day`)
+ })
+ return bad
+}
+async function ask(f,problems){
+ const r=await fetch(base+'/chat/completions',{method:'POST',signal:AbortSignal.timeout(25000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.OPENAI_API_KEY},
+  body:JSON.stringify({model,reasoning_effort:'none',store:false,max_completion_tokens:5000,response_format:{type:'json_schema',json_schema:{name:'ski_week',strict:true,schema:schema(f)}},
+   messages:[{role:'system',content:RULES},{role:'user',content:JSON.stringify(forAI(f))},...problems?[{role:'user',content:'Your last answer broke these rules. Write the whole week again and fix them:\n'+problems.join('\n')}]:[]]})})
+ if(!r.ok)throw Error('AI service answered '+r.status)
+ const c=(await r.json()).choices?.[0]
+ if(c?.finish_reason!=='stop'||!c.message?.content)throw Error('AI service gave no complete answer')
+ return JSON.parse(c.message.content)
+}
+
+// Colours on ski day 1, 2, 3 and so on. The last two rows take turns.
+const MIX=[['green','blue','red'],['blue','blue','red'],['blue','red'],['blue','red','black']]
+const list=(l,and)=>l.map(s=>s.name).join(` ${and} `),lower=t=>t[0].toLowerCase()+t.slice(1),both2=fn=>({en:fn('en'),de:fn('de')})
+// Different words for each ski day: (easier slopes, harder slopes)
+const WORDS={
+ en:[(e,h)=>`Take it slowly and warm up on ${e}. Try ${h} once your legs feel good.`,(e,h)=>`Start on ${e}, then go for ${h} if you want more.`,(e,h)=>`Begin with ${e}. The step up is ${h}.`,(e,h)=>`Warm up on ${e}. After that, ${h} is the harder choice.`],
+ de:[(e,h)=>`Fahren Sie sich auf ${e} in Ruhe ein. Wenn es gut läuft, probieren Sie ${h}.`,(e,h)=>`Beginnen Sie auf ${e}. Wer mehr will, fährt danach ${h}.`,(e,h)=>`Starten Sie mit ${e}. Eine Stufe schwerer ist ${h}.`,(e,h)=>`Wärmen Sie sich auf ${e} auf. Danach ist ${h} die schwerere Wahl.`]}
+const SAY={
+ en:{and:'and',only:x=>`Today is about ${x}.`,black:'A black slope.',experts:' For advanced skiers only.',valley:x=>`Warm up on ${x}, then leave early for the other side.`,valleyTitle:'Across to the next valley',first:'Find your ski legs',again:x=>`Back to ${x}`,area:x=>`${x} area`,ski:'A ski day',noList:'Slopes appear here once a snow report is loaded.',rest:'A day without skis',free:'A free day in the village.',
+  introNone:'There is no slope list at the moment, so this plan only has things to do.',intro:(n,x)=>`Every ski day${x?' in Val Thorens':''} has an easier and a harder slope${n>1?', so everyone can join in':''}.${x?' One day goes to the next valley, which your passes cover.':''}`},
+ de:{and:'und',only:x=>`Heute geht es um ${x}.`,black:'Eine schwarze Piste.',experts:' Nur für sehr gute Skifahrer.',valley:x=>`Fahren Sie sich auf ${x} ein und starten Sie dann früh auf die andere Seite.`,valleyTitle:'Hinüber ins nächste Tal',first:'Zum Einfahren',again:x=>`Noch einmal ${x}`,area:x=>`Rund um ${x}`,ski:'Ein Skitag',noList:'Hier stehen Pisten, sobald ein Schneebericht geladen ist.',rest:'Ein Tag ohne Ski',free:'Ein freier Tag im Ort.',
+  introNone:'Im Moment gibt es keine Pistenliste. Der Plan enthält deshalb nur Aktivitäten.',intro:(n,x)=>`Jeder Skitag${x?' in Val Thorens':''} hat eine leichtere und eine schwerere Piste${n>1?', so ist für alle etwas dabei':''}.${x?' An einem Tag geht es ins nächste Tal, Ihre Skipässe gelten auch dort.':''}`}}
+export function standard(f){
+ const sectors=[...new Set(f.slopes.map(s=>s.sector))],lesson=f.activities.find(a=>a.id==='lesson')||{id:'lesson'},week=[...f.past,...planned(f)],across=f.activities.find(a=>a.id==='valleys'),rota=f.activities.filter(a=>!a.skis),skiDays=week.filter(d=>d.kind==='ski').length,uses={},visits={};let ski=0,ideas=0
+ const take=indoor=>{const i=Math.max(0,rota.findIndex(a=>!!a.indoor===indoor));return rota.splice(i,1)[0]}
+ const best=(l,colour)=>l.toSorted((a,b)=>(uses[a.id]||0)-(uses[b.id]||0)||(b.colour===colour)-(a.colour===colour)||!!b.note-!!a.note)[0]
+ return {intro:both2(l=>sectors.length?SAY[l].intro(f.group.guests,!!across):SAY[l].introNone),days:week.map(d=>{
+  const rough=/snow|rain|fog|storm/.test(d.forecast?.sky||'')
+  if(d.kind==='ski'&&!sectors.length){const a=ski++?take(rough):lesson;return {date:d.date,title:both2(l=>SAY[l].ski),slopes:[],activity:a?.id||'none',text:both2(l=>SAY[l].noList)}}
+  if(d.kind==='rest'){const a=take(rough);return {date:d.date,title:both2(l=>SAY[l].rest),slopes:[],activity:a?.id||'none',text:a?.about||both2(l=>SAY[l].free)}}
+  const trip=across&&ski===Math.min(3,skiDays-1),mix=trip?['blue','green']:MIX[ski<4?ski:2+ski%2],has=n=>f.slopes.filter(s=>s.sector===n)
+  const fits=n=>mix.filter(c=>has(n).some(s=>s.colour===c&&!uses[s.id])).length,notes=n=>has(n).filter(s=>s.note&&!uses[s.id]&&mix.includes(s.colour)).length
+  const sector=sectors.toSorted((a,b)=>(visits[a]||0)-(visits[b]||0)||fits(b)-fits(a)||notes(b)-notes(a))[0],again=visits[sector];visits[sector]=(again||0)+1
+  const picks=[]
+  for(const c of mix){
+   // Blue may stand in for green and the other way round. Red and black never replace another colour.
+   const left=has(sector).filter(s=>!picks.includes(s)&&(easy({colour:c})?easy(s):s.colour===c));if(!left.length)continue
+   const s=best(left,c);picks.push(s);uses[s.id]=(uses[s.id]||0)+1
+  }
+  const of=c=>picks.filter(s=>s.colour===c),black=of('black')[0],noted=black||picks.find(s=>s.note)
+  const a=trip?across:!ski?lesson:rough||ski%2?take(rough||ideas++%2>0):null,n=ski%4,first=!ski++
+  return {date:d.date,title:both2(l=>trip?SAY[l].valleyTitle:first?SAY[l].first:again?SAY[l].again(sector):SAY[l].area(sector)),slopes:picks.map(s=>s.id),activity:a?.id||'none',
+   text:both2(l=>{
+    const w=SAY[l],start=list(picks.filter(easy),w.and),red=list(of('red'),w.and)
+    if(trip)return w.valley(start||list(picks,w.and))
+    const note=noted&&(noted.note?.[l]||w.black)
+    return [start&&red?WORDS[l][n](start,red):w.only(start||red||black.name),noted?`${noted.name}: ${l==='en'?lower(note):note}${black&&!/advanced|Skifahrer/i.test(note)?w.experts:''}`:''].filter(Boolean).join(' ')
+   })}
+ }).slice(f.past.length)}
+}
+// The weather for each day of the stay. The forecast reaches 16 days. Later days get the usual values of the last ten winters.
+const USUAL=JSON.parse(fs.readFileSync(new URL('usual.json',import.meta.url),'utf8'))
+export function stayWeather({arrival,departure},daily,now=today()){
+ const sky=Object.fromEntries((daily||[]).map(d=>[paris.format(d.t),d])),days=[]
+ for(let t=Date.parse(arrival);t<=Date.parse(departure);t+=DAY){
+  const date=new Date(t).toISOString().slice(0,10),d=sky[date],u=USUAL[date.slice(5)];if(date<now)continue
+  if(d)days.push({date,real:true,code:d.code,high:Math.round(d.high),low:Math.round(d.low),snow:d.snow});else if(u)days.push({date,real:false,high:u[0],low:u[1],snowy:u[2]})
+ }
+ return {days,forecast_from:new Date(Date.parse(arrival)-15*DAY).toISOString().slice(0,10)}
+}
+// Who still needs a ski pass, and until when can it be added to the booking?
+export function passCheck(booking,now=today()){
+ const {guests}=booking.stay,have=booking.ski_passes.reduce((n,p)=>n+p.people,0),missing=Math.max(0,guests-have),until=booking.ski_pass_deadline||null
+ const left=until?Math.round((Date.parse(until)-Date.parse(now))/DAY):null,by=l=>new Intl.DateTimeFormat(l==='de'?'de-DE':'en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(Date.parse(until))
+ const state=!missing?'done':left===null?'open':left<0?'late':left<=14?'soon':'open'
+ const en={title:!missing?'Everyone has a ski pass':have?`${missing} of ${guests} guests ${missing>1?'have':'has'} no ski pass yet`:'You have no ski passes yet',
+  text:!missing?(guests>1?'All passes are on your booking. ':'Your pass is on your booking. ')+'You do not need to do anything.':left===null?'Add them to your booking before you travel.':left<0?`The deadline to add them to your booking was ${by('en')}. You can still buy ski passes in Val Thorens.`:`Add ${missing>1?'them':'it'} to your booking by ${by('en')}${left===0?'. That is today.':left===1?'. That is tomorrow.':`. You have ${left} days left.`}`}
+ const de={title:!missing?'Alle haben einen Skipass':have?`${missing} von ${guests} Gästen ${missing>1?'haben':'hat'} noch keinen Skipass`:'Sie haben noch keine Skipässe',
+  text:!missing?(guests>1?'Alle Skipässe stehen in Ihrer Buchung. ':'Der Skipass steht in Ihrer Buchung. ')+'Sie müssen nichts tun.':left===null?'Bitte fügen Sie die Skipässe vor der Anreise zu Ihrer Buchung hinzu.':left<0?`Die Frist für Ihre Buchung war der ${by('de')}. In Val Thorens können Sie Skipässe weiterhin kaufen.`:`Bitte fügen Sie ${missing>1?'die Skipässe':'den Skipass'} bis zum ${by('de')} zu Ihrer Buchung hinzu.${left===0?' Das ist heute.':left===1?' Das ist morgen.':` Sie haben noch ${left} Tage Zeit.`}`}
+ return {guests,missing,state,deadline:until,days_left:left,title:{en:en.title,de:de.title},text:{en:en.text,de:de.text}}
+}
+// Names the text may not use on the wrong day. Single words such as Plateau and the sector names are too common to compare.
+export const nameList=db=>{const all=current(db).filter(p=>p.kind==='slope'),areas=new Set(all.map(p=>p.sector));return all.filter(p=>!areas.has(p.name)&&(/[\s\d]/.test(p.name)||p.state==='closed')).map(p=>p.name)}
+export async function makePlan(db,booking,weekly,log=()=>{}){
+ const f=facts(db,booking,weekly),names=nameList(db),find=id=>f.slopes.find(s=>s.id===id)
+ const saved=db.prepare('SELECT * FROM plans WHERE booking=?').get(booking.booking_number)
+ // A saved plan stays the same until something in it closes, the booking changes or, during the stay, a new day starts.
+ const key=createHash('sha256').update(JSON.stringify([f.group,f.days.map(d=>[d.date,d.kind]),f.passes,f.staying?today():0,model,RULES])).digest('hex')
+ let by='ai',plan,closed=[]
+ const useAI=process.env.OPENAI_API_KEY&&f.slopes.length,save=(p,who)=>db.prepare('INSERT OR REPLACE INTO plans VALUES(?,?,?,?,?)').run(booking.booking_number,Date.now(),who,key,JSON.stringify(p))
+ if(saved?.facts_key===key){plan=JSON.parse(saved.plan);by=saved.model==='standard'?'standard':'ai';if(check(f,plan,names).length){closed=[...new Set(plan.days.flatMap(d=>d.slopes))].filter(id=>!find(id)).map(id=>current(db).find(p=>p.id===id)?.name).filter(Boolean);plan=null}
+  else if(by==='standard'&&useAI)plan=null // The AI is available now, so it gets a new chance.
+ }
+ if(!plan&&useAI)try{
+  let p=await ask(f),problems=check(f,p,names)
+  if(problems.length){log('AI answer rejected: '+problems.join('; '));p=await ask(f,problems);problems=check(f,p,names)}
+  if(problems.length)log('AI answer rejected again: '+problems.join('; '))
+  else{plan=p;by='ai';save(p,model)}
+ }catch(e){log('AI not used: '+(e.name==='TimeoutError'?'no answer in time':e.message))}
+ if(!plan){by='standard';plan=standard(f);save(plan,'standard')}
+ const act=id=>{const a=f.activities.find(a=>a.id===id);return a?{id,name:a.name,about:a.about,check:a.check,url:a.url,book:a.book}:null}
+ const written=Object.fromEntries(plan.days.map(d=>[d.date,d]))
+ const days=f.days.map(d=>{const p=written[d.date];return {date:d.date,kind:d.kind,forecast:d.forecast||null,...p?{title:p.title,text:p.text,slopes:p.slopes.toSorted((a,b)=>ORDER.indexOf(find(a).colour)-ORDER.indexOf(find(b).colour)),activity:act(p.activity)}:{slopes:[],activity:null}}})
+ const book=[...new Set(days.map(d=>d.activity?.id))].map(act).filter(a=>a?.book==='ahead').map(a=>({name:a.name,why:a.check,href:a.url}))
+ // From the pass section of ski-france.com, 22 December 2026. Too late for guests who are already there.
+ if(!f.staying)book.push({name:{en:'Ski pass insurance',de:'Skipass-Versicherung'},why:{en:'The lift office cannot add it later. 5% off with code SFCOM2627.',de:'An der Liftkasse gibt es sie später nicht mehr. 5 % Rabatt mit dem Code SFCOM2627.'},href:'https://assuranceski.com/ski-france-com'})
+ return {by,intro:plan.intro,days,book,closed,staying:f.staying,group:f.group}
+}
+// Everything the page shows for one confirmed booking.
+export async function answer(db,b,{daily,weekly},log){
+ const {resort,accommodation,arrival,departure,guests}=b.stay
+ const booking={number:b.booking_number,resort,accommodation,arrival,departure,guests,passes:b.ski_passes}
+ const stop=b.status!=='confirmed'?'cancelled':resort!=='Val Thorens'?'elsewhere':departure<today()?'over':null
+ return {booking,confirmed_ms:b.confirmed_ms,stop,...stop?{plan:null}:{passes:passCheck(b),weather:stayWeather(b.stay,daily),plan:await makePlan(db,b,weekly,log)}}
+}

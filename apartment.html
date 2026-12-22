@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://api.skaping.com https://skaping.s3.gra.io.cloud.ovh.net https://www.trinum.com; frame-src https://www.skaping.com https://app.webcam-hd.com https://m.itinemap.com; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com; form-action 'none'; base-uri 'none'">
+<script type="importmap">{"imports":{"node:fs":"./online-node.mjs","node:crypto":"./online-node.mjs"}}</script>
+<script>const online=import('./online.mjs'),api=(...x)=>online.then(m=>m.api(...x));online.catch(()=>{})</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather panel on an apartment page | thesis prototype</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+/* Same colours, lettering and slanted shapes as the guide (index.html). */
+:root{--ink:#0c2340;--mid:#33495e;--blue:#0b5cab;--deep:#07294f;--red:#d42e1a;--rule:#cfdde9;--ice:#e6f1fa;--sun:#ffc72c;--green:#16803f;--slant:-14deg;
+ --sign:Bahnschrift,'Avenir Next Condensed','Roboto Condensed',sans-serif-condensed,'DIN Condensed','Arial Narrow',sans-serif}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:16px/1.5 'Segoe UI',system-ui,sans-serif}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2,h3{font-family:var(--sign);font-stretch:75%;font-weight:700;line-height:1;text-wrap:balance}
+a{color:var(--blue);font-weight:650;text-underline-offset:4px;text-decoration-thickness:1.5px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+header{border-bottom:1px solid var(--rule)}
+header>div,main{width:min(1240px,92%);margin:auto}
+.lang{display:flex;flex:none}.lang button{border:0;background:none;padding:9px 8px;font:inherit;font-size:16px;color:var(--blue);border-bottom:3px solid transparent;cursor:pointer}.lang [aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--red)}
+header>div{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:14px;color:var(--mid)}
+.logo{display:block;flex:none;width:198px;height:35px;overflow:hidden;text-indent:-9999px;background:url(photo1.png) -165px -146px/400px 700px no-repeat}
+main{padding:28px 0 64px}
+.crumb{font-size:16px;color:var(--mid)}
+h1{font-size:clamp(32px,3.6vw,46px);margin:8px 0 22px}
+.layout{display:grid;grid-template-columns:1fr 420px;grid-template-areas:"photo panel" "rest panel";grid-template-rows:auto 1fr;gap:20px 36px;align-items:start}
+.photo{grid-area:photo;height:380px}
+.rest{grid-area:rest;display:grid;gap:20px}
+.panel{grid-area:panel;border:1px solid var(--rule);background:#fff}
+.slot{border:1.5px dashed #9fb8cb;background:#f6fafd;padding:22px 26px;color:var(--mid);display:flex;flex-direction:column;justify-content:center;min-height:112px}
+.slot b{color:var(--ink);font-family:var(--sign);font-stretch:75%;font-size:24px;line-height:1.2}
+.wx{background:var(--deep);color:#fff;font-variant-numeric:tabular-nums;margin:-1px -1px 0;padding:0 24px 20px}
+.wx h2{position:relative;z-index:0;font-size:25px;margin:0 -24px;padding:12px 24px}
+.wx h2::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--blue);}
+.now{display:flex;align-items:center;gap:14px;margin:8px 0 18px}
+.now svg{width:56px;display:block}
+.now strong{font-family:var(--sign);font-stretch:75%;font-size:62px;line-height:.9;letter-spacing:-.02em}
+.now span{font-size:16px;color:#c5dcef;line-height:1.35}
+.now span b{display:block;font-size:17px;color:#fff}
+.week{padding-top:14px;border-top:1px solid #ffffff3d;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:16px;line-height:1.4}
+.week svg{width:32px;display:block;margin:5px auto}
+.week b,.week em,.week i{display:block;font-style:normal}
+.week em{color:#8fe3ff;font-weight:650;font-size:15.5px}
+.week i{color:#b9d3e8}
+.sum{margin-top:14px;font-size:16px}
+.msg{padding:14px 0 4px}
+.msg button{display:block;margin-top:12px;border:0;padding:10px 18px;background:#fff;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.part{padding:20px 24px;border-top:1px solid var(--rule)}
+.part h3{font-size:25px;margin-bottom:10px}
+.part p{font-size:15px;color:var(--mid)}
+.depth{display:flex;gap:30px}
+.depth strong{display:block;white-space:nowrap;font-family:var(--sign);font-stretch:75%;font-size:34px;line-height:1}
+.depth span{font-size:15px;color:var(--mid)}
+.depth+p{margin-top:8px}
+.go{padding:14px 24px;background:var(--ice);display:grid;gap:8px}
+.go a{width:fit-content}
+.perks{display:grid;gap:7px;font-size:15.5px}
+.perks li{display:flex;gap:11px;align-items:baseline}
+.perks li::before{content:"";flex:none;width:7px;height:15px;background:var(--red);transform:translateY(2px) skewX(var(--slant))}
+.btn{position:relative;z-index:0;display:inline-block;color:#fff;font-weight:700;text-decoration:none;padding:12px 26px;margin:18px 0 2px -5px}
+.btn::before{content:"";position:absolute;inset:0 7px;z-index:-1;background:var(--red);transform:skewX(var(--slant));transition:inset .2s cubic-bezier(.2,.7,.2,1),background .2s}
+.btn:hover::before{inset:0 2px;background:#b52312}
+.credit{font-size:15.5px;color:var(--mid);padding:14px 24px;border-top:1px solid var(--rule)}
+@media(max-width:940px){
+ .layout{grid-template-columns:1fr;grid-template-areas:"photo" "panel" "rest"}
+ .photo{height:170px}
+}
+@media(max-width:480px){
+ header>div{height:auto;padding:10px 0;align-items:flex-start;flex-direction:column;gap:4px}
+ .logo{zoom:.8}
+ .wx{padding-inline:16px}.wx h2{margin-inline:-16px;padding-inline:16px}.part,.go,.credit{padding-inline:16px}
+}
+@media(prefers-reduced-motion:reduce){.btn::before{transition:none}}
+</style>
+</head>
+<body>
+<header><div><a class="logo" href="./">ski-france.com</a><span>Thesis prototype. Dashed boxes stand for what the real page already shows.</span><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div></div></header>
+<main>
+<p class="crumb">Les 3 Vallées / Val Thorens</p>
+<h1>Example apartment in Val Thorens</h1>
+<div class="layout">
+ <div class="slot photo"><b>Apartment photos</b>Already on ski-france.com</div>
+ <aside class="panel" aria-labelledby="panel-title">
+  <div class="wx">
+   <h2 id="panel-title">Val Thorens this week</h2>
+   <div id="data" hidden>
+    <div class="now"><span id="icon"></span><strong id="temp"></strong><span><b id="sky"></b><span id="detail"></span></span></div>
+    <ol class="week" id="week" aria-label="Seven-day forecast"></ol>
+    <p class="sum" id="sum"></p>
+   </div>
+   <div class="msg" id="empty"><span id="status" role="status">Loading the forecast…</span><button type="button" id="retry" hidden>Try again</button></div>
+  </div>
+  <div class="part"><h3>Snow</h3>
+   <div class="depth"><div id="new-box" hidden><span>New snow</span><strong id="new"></strong></div><div><span>Village</span><strong id="village">–</strong></div><div><span>Upper mountain</span><strong id="upper">–</strong></div></div>
+   <p id="measured">No snow report available.</p></div>
+  <div class="go"><a href="./#webcams">See the webcams</a><a href="./#all-slopes">See which slopes are open</a><a href="./#usual">Travelling later? See the usual temperatures</a></div>
+  <div class="part"><h3>Your ski pass costs less with us</h3>
+   <ul class="perks"><li>€10 off each adult or child pass</li><li>€20 to €50 off a family pass</li><li>Free to cancel or change before arrival</li><li>No deposit, you pay with the rest of your booking</li></ul>
+   <a class="btn" href="./#lift-passes">Compare ski passes</a></div>
+  <p class="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo forecast for 2,300 m</a><span id="fetched"></span>. <span>Snow depth from the official resort report, not live. Six-day pass offer checked on 22 December 2026.</span></p>
+ </aside>
+ <div class="rest">
+  <div class="slot"><b>Rooms, beds and equipment</b>Already on ski-france.com</div>
+  <div class="slot"><b>Prices and booking</b>Already on ski-france.com</div>
+  <div class="slot"><b>Extras, check-in and address</b>Already on ski-france.com</div>
+ </div>
+</div>
+</main>
+<script>
+// English is written in the page. German comes from de.json, which the server puts here.
+const DE={
+ "Guide": "Reiseführer",
+ "Weather": "Wetter",
+ "Webcams": "Webcams",
+ "Slopes": "Pisten",
+ "Ski schools": "Skischulen",
+ "Things to do": "Aktivitäten",
+ "Ski passes": "Skipässe",
+ "Language": "Sprache",
+ "Places to stay": "Unterkünfte",
+ "My week": "Meine Woche",
+ "Stay at 2,300 m in Les 3 Vallées and ski straight from the village.": "Wohnen auf 2.300 m in Les 3 Vallées und direkt vom Ort auf die Piste.",
+ "Plan your week": "Woche planen",
+ "You already have a booking? Here you can plan your week.": "Sie haben schon gebucht? Hier können Sie Ihre Woche planen.",
+ "Booking number": "Buchungsnummer",
+ "Surname": "Nachname",
+ "Plan my week": "Woche planen",
+ "Putting your week together. This can take a few seconds.": "Ihre Woche wird zusammengestellt. Das kann ein paar Sekunden dauern.",
+ "Weather and snow": "Wetter und Schnee",
+ "Official snow report": "Offizieller Schneebericht",
+ "Forecast period": "Zeitraum der Vorhersage",
+ "Today": "Heute",
+ "7 days": "7 Tage",
+ "Seven-day forecast": "Vorhersage für sieben Tage",
+ "Loading the forecast…": "Die Vorhersage wird geladen …",
+ "Try again": "Noch einmal versuchen",
+ "Snow report": "Schneebericht",
+ "No snow report available.": "Kein Schneebericht verfügbar.",
+ "Open the Snowcam": "Snowcam öffnen",
+ "Previous cameras": "Vorherige Kameras",
+ "More cameras": "Weitere Kameras",
+ "Choose which cameras to show": "Kameras auswählen",
+ "Your week": "Ihre Woche",
+ "Download as PDF": "Als PDF herunterladen",
+ "Use another booking": "Andere Buchung eingeben",
+ "Weather for your stay": "Wetter für Ihren Aufenthalt",
+ "Ski the area": "Das Skigebiet",
+ "Show every slope": "Alle Pisten zeigen",
+ "Open only": "Nur offene",
+ "Find a slope": "Piste suchen",
+ "No slope matches.": "Keine Piste gefunden.",
+ "Nine runs to try": "Neun Pisten zum Ausprobieren",
+ "Map": "Karte",
+ "Piste map": "Pistenplan",
+ "Live map": "Live-Karte",
+ "Piste map of Val Thorens and Orelle": "Pistenplan von Val Thorens und Orelle",
+ "Show whole map": "Ganze Karte zeigen",
+ "All": "Alle",
+ "Green": "Grün",
+ "Blue": "Blau",
+ "Red": "Rot",
+ "Black": "Schwarz",
+ "Green is easy, blue average, red difficult, black very difficult.": "Grün ist leicht, Blau mittel, Rot schwierig, Schwarz sehr schwierig.",
+ "All ski schools": "Alle Skischulen",
+ "School": "Skischule",
+ "Children": "Kinder",
+ "Group size": "Gruppengröße",
+ "Languages": "Sprachen",
+ "Book": "Buchen",
+ "From 3 years, group lessons from 5": "Ab 3 Jahren, Gruppenkurse ab 5",
+ "Ask the school": "Bei der Skischule erfragen",
+ "English, French": "Englisch, Französisch",
+ "More than 15": "Mehr als 15",
+ "English, German, French, Dutch and more": "Englisch, Deutsch, Französisch, Niederländisch und mehr",
+ "English, German, French, Spanish and more": "Englisch, Deutsch, Französisch, Spanisch und mehr",
+ "Val Thorens below its snow-covered slopes": "Val Thorens unterhalb der verschneiten Pisten",
+ "ski school": "Skischule",
+ "Compare Val Thorens with": "Val Thorens vergleichen mit",
+ "Village height": "Höhe des Orts",
+ "2,300 m": "2.300 m",
+ "1,850 m": "1.850 m",
+ "1,450 m": "1.450 m",
+ "Local slopes": "Pisten vor Ort",
+ "More than 120 km": "Mehr als 120 km",
+ "First days on skis": "Die ersten Tage auf Ski",
+ "Two beginner areas, five free lifts": "Zwei Anfängerbereiche, fünf kostenlose Lifte",
+ "A beginner slope closed to snowboards": "Eine Anfängerpiste ohne Snowboards",
+ "Childcare": "Kinderbetreuung",
+ "From 18 months, ski kindergarten from 3 years": "Ab 18 Monaten, Skikindergarten ab 3 Jahren",
+ "From 3 months": "Ab 3 Monaten",
+ "Atmosphere": "Atmosphäre",
+ "Wooden chalets among pine trees": "Holzchalets zwischen Nadelbäumen",
+ "Exclusive and expensive": "Exklusiv und teuer",
+ "See all 390": "Alle 390 ansehen",
+ "See all 815": "Alle 815 ansehen",
+ "See all 121": "Alle 121 ansehen",
+ "See all 19": "Alle 19 ansehen",
+ "Things to do without skis": "Aktivitäten ohne Ski",
+ "All winter activities": "Alle Winteraktivitäten",
+ "Cosmojet sledge run": "Rodelbahn Cosmojet",
+ "Free to cancel or change before arrival.": "Vor der Anreise kostenlos stornieren oder ändern.",
+ "No deposit.": "Keine Anzahlung.",
+ "Prices for six days": "Preise für sechs Tage",
+ "Six days": "Sechs Tage",
+ "About 150 km of slopes": "Rund 150 km Pisten",
+ "Adults 18–74": "Erwachsene 18–74",
+ "One adult fewer": "Ein Erwachsener weniger",
+ "One adult more": "Ein Erwachsener mehr",
+ "Children 5–17": "Kinder 5–17",
+ "One child fewer": "Ein Kind weniger",
+ "One child more": "Ein Kind mehr",
+ "Choose your ski pass": "Skipass auswählen",
+ "Stay in Val Thorens": "Wohnen in Val Thorens",
+ "Other recommendations from us": "Weitere Empfehlungen von uns",
+ "All Three Valleys resorts": "Alle Orte in Les 3 Vallées",
+ "Accommodation, weather, slopes and resort information for planning a high-altitude ski holiday.": "Unterkünfte, Wetter, Pisten und Informationen für einen Skiurlaub in großer Höhe.",
+ "Mountain": "Berg",
+ "Piste map and runs": "Pistenplan und Pisten",
+ "Every slope": "Alle Pisten",
+ "Plan": "Planen",
+ "Accommodation": "Unterkünfte",
+ "From the resort": "Vom Skiort",
+ "Resort weather": "Wetter des Skiorts",
+ "Live openings": "Lifte und Pisten live",
+ "All webcams": "Alle Webcams",
+ "Sources and photo credits": "Quellen und Bildnachweise",
+ "Forecast and usual temperatures:": "Vorhersage und übliche Temperaturen:",
+ ", for 2,300 m. Usual values are medians of the weekly averages in winters 2016/17 to 2025/26.": ", für 2.300 m. Übliche Werte sind Mediane der Winter 2016/17 bis 2025/26.",
+ "Snow report, slopes and lifts:": "Schneebericht, Pisten und Lifte:",
+ "Val Thorens snow report": "Schneebericht Val Thorens",
+ ", stored on the date shown. It does not update by itself. New snow: read from the ruler on the resort’s Snowcam.": ", gespeichert am angezeigten Tag. Er aktualisiert sich nicht von selbst. Neuschnee: abgelesen an der Messlatte der Snowcam.",
+ "Ski schools:": "Skischulen:",
+ "Val Thorens website": "Website von Val Thorens",
+ ", 22 December 2026.": ", 22. Dezember 2026.",
+ "Season dates:": "Saisonzeiten:",
+ "Val Thorens season page": "Saisonseite von Val Thorens",
+ ", checked 22 December 2026.": ", geprüft am 22. Dezember 2026.",
+ "Webcams:": "Webcams:",
+ "Val Thorens webcams": "Webcams von Val Thorens",
+ ". Live map:": ". Live-Karte:",
+ "Pass prices, discounts and village facts: ski-france.com, 22 December 2026.": "Skipasspreise, Rabatte und Angaben zu den Orten: ski-france.com, 22. Dezember 2026.",
+ "Cime Caron photo:": "Foto der Cime Caron:",
+ ", resized.": ", verkleinert.",
+ "See stays": "Unterkünfte",
+ "Adult, 18–74": "Erwachsene, 18–74",
+ "Child, 5–17": "Kind, 5–17",
+ "Family of {n}": "Familie mit {n} Personen",
+ "{n} adult": "{n} Erwachsener",
+ "{n} adults": "{n} Erwachsene",
+ "{n} child": "{n} Kind",
+ "{n} children": "{n} Kinder",
+ "{n} guest": "{n} Gast",
+ "{n} guests": "{n} Gäste",
+ "{n} single pass": "{n} Einzelpass",
+ "{n} single passes": "{n} Einzelpässe",
+ "About 600 km of slopes": "Rund 600 km Pisten",
+ "The full area closes on 18 April": "Das ganze Gebiet schließt am 18. April",
+ "390 places to stay": "390 Unterkünfte",
+ "No booking matches this number and surname.": "Zu dieser Nummer und diesem Nachnamen gibt es keine Buchung.",
+ "Too many tries. Please wait ten minutes.": "Zu viele Versuche. Bitte warten Sie zehn Minuten.",
+ "The booking system is not answering. Please try again in a few minutes.": "Das Buchungssystem antwortet nicht. Bitte versuchen Sie es in ein paar Minuten noch einmal.",
+ "The plan could not be loaded. Please try again.": "Der Plan konnte nicht geladen werden. Bitte versuchen Sie es noch einmal.",
+ "Enter your booking number and surname.": "Geben Sie Buchungsnummer und Nachnamen ein.",
+ "Your stay is in {x}. This guide only covers Val Thorens.": "Ihre Unterkunft ist in {x}. Diese Seite behandelt nur Val Thorens.",
+ "This booking is cancelled, so there is no plan.": "Diese Buchung ist storniert. Deshalb gibt es keinen Plan.",
+ "This stay is over.": "Dieser Aufenthalt ist vorbei.",
+ "Order by": "Bestellen bis",
+ "Was due": "Frist war",
+ "Compare ski passes": "Skipässe vergleichen",
+ "{x} closed, so your plan has changed.": "Geschlossen: {x}. Ihr Plan wurde deshalb geändert.",
+ "Written by AI from your booking and the slope list.": "Von einer KI aus Ihrer Buchung und der Pistenliste geschrieben.",
+ "Check the open slopes before you leave.": "Prüfen Sie vor dem Start, welche Pisten offen sind.",
+ "Openings can change before your trip.": "Bis zu Ihrer Reise können sich die Öffnungen ändern.",
+ "The PDF could not be made. Please try again.": "Das PDF konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.",
+ "Your week, {x}": "Ihre Woche, {x}",
+ "{n} days": "{n} Tage",
+ "Booked": "Gebucht",
+ "{x} webcam": "Webcam {x}",
+ "Loading the live map. This can take 15 seconds.": "Die Live-Karte wird geladen. Das kann 15 Sekunden dauern.",
+ "Live slope map of Les 3 Vallées": "Live-Pistenkarte von Les 3 Vallées",
+ "slopes open today": "Pisten heute offen",
+ "slopes open on {x}": "Pisten offen am {x}",
+ "Snow depth": "Schneehöhe",
+ "Snow": "Schnee",
+ "{n} of 5": "{n} von 5",
+ "{a} of {b} lifts open": "{a} von {b} Liften offen",
+ "{a} of {b}": "{a} von {b}",
+ "{a} of {b} open": "{a} von {b} offen",
+ "new snow": "Neuschnee",
+ "snow on top": "Schnee am Berg",
+ "Open": "Offen",
+ "Partly open": "Teils offen",
+ "Closed": "Geschlossen",
+ "Opens later": "Öffnet später",
+ "Not known": "Unbekannt",
+ "Report of {x}, updated on {y} at {z}": "Bericht vom {x}, aktualisiert am {y} um {z}",
+ "Report of {x}": "Bericht vom {x}",
+ "Now open": "Jetzt offen",
+ "Now closed": "Jetzt geschlossen",
+ "Sunny": "Sonnig",
+ "Clear night": "Klare Nacht",
+ "Partly sunny": "Teils sonnig",
+ "Partly cloudy": "Teils bewölkt",
+ "Overcast": "Bedeckt",
+ "Fog": "Nebel",
+ "Thunderstorms": "Gewitter",
+ "Rain or drizzle": "Regen oder Niesel",
+ "Forecast": "Vorhersage",
+ "Wind {n} km/h": "Wind {n} km/h",
+ "in the village now": "jetzt im Ort",
+ "Forecast by the hour": "Vorhersage pro Stunde",
+ "New snow": "Neuschnee",
+ "About {n} cm of new snow.": "Etwa {n} cm Neuschnee.",
+ "Less than 1 cm of new snow.": "Weniger als 1 cm Neuschnee.",
+ "No new snow.": "Kein Neuschnee.",
+ "The forecast is not available right now.": "Die Vorhersage ist im Moment nicht verfügbar.",
+ "Start the guide with Launch.cmd to see the forecast and snow report.": "Starten Sie die Seite mit Launch.cmd, um Vorhersage und Schneebericht zu sehen.",
+ "Cime Caron": "Cime Caron",
+ "Village centre": "Ortsmitte",
+ "La Bee": "La Bee",
+ "3 Vallées": "3 Vallées",
+ "Funitel Thorens": "Funitel Thorens",
+ "Boismint": "Boismint",
+ "Boismint area": "Gebiet Boismint",
+ "Lac Blanc": "Lac Blanc",
+ "Prosneige": "Prosneige",
+ "Ski school": "Skischule",
+ "La Maison": "La Maison",
+ "Snowcam": "Snowcam",
+ "Plan Bouchet": "Plan Bouchet",
+ "Orelle": "Orelle",
+ "Pointe du Bouchet": "Pointe du Bouchet",
+ "Beginner area": "Anfängerbereich",
+ "Beside the village, next to the free lifts.": "Direkt am Ort, neben den kostenlosen Liften.",
+ "Flocon and Combe de Thorens": "Flocon und Combe de Thorens",
+ "Green slopes back towards the village.": "Grüne Pisten zurück in den Ort.",
+ "2 Combes": "2 Combes",
+ "A longer green from the top of the Cascades chairlift.": "Längere grüne Piste ab der Bergstation des Sessellifts Cascades.",
+ "Blanchot and Tétras": "Blanchot und Tétras",
+ "Sunny blues, almost 1,000 m of descent when linked. Boismint chairlift, best in the morning.": "Sonnige blaue Pisten, zusammen fast 1.000 Höhenmeter. Sessellift Boismint, am schönsten am Vormittag.",
+ "Christine": "Christine",
+ "A long, scenic red of about 700 m descent. Péclet lift, best on rested legs.": "Lange rote Piste mit Aussicht und rund 700 Höhenmetern. Lift Péclet, am besten mit frischen Beinen.",
+ "Mauriennaise": "Mauriennaise",
+ "A long red down into Orelle with a wide valley view. Grand Fond lift. Leave time for the lifts back.": "Lange rote Piste hinunter nach Orelle mit weitem Blick ins Tal. Lift Grand Fond. Planen Sie Zeit für die Rückfahrt ein.",
+ "Boismint and Plan de l’Eau": "Boismint und Plan de l’Eau",
+ "Two linked reds, open at the top, with a long way down. Boismint area.": "Zwei verbundene rote Pisten, oben offen, mit langer Abfahrt. Gebiet Boismint.",
+ "Goitschel": "Goitschel",
+ "A steep black below Col de la Chambre. Go in good visibility.": "Steile schwarze Piste unterhalb des Col de la Chambre. Nur bei guter Sicht.",
+ "Combe de Caron": "Combe de Caron",
+ "The best-known black, from the Cime Caron cable car. Advanced skiers only.": "Die bekannteste schwarze Piste, ab der Seilbahn Cime Caron. Nur für sehr gute Skifahrer.",
+ "Thesis prototype. Dashed boxes stand for what the real page already shows.": "Prototyp einer Bachelorarbeit. Gestrichelte Felder stehen für Inhalte, die es auf der echten Seite schon gibt.",
+ "Example apartment in Val Thorens": "Beispielwohnung in Val Thorens",
+ "Apartment photos": "Fotos der Wohnung",
+ "Already on ski-france.com": "Gibt es schon auf ski-france.com",
+ "Val Thorens this week": "Val Thorens diese Woche",
+ "Village": "Im Ort",
+ "Upper mountain": "Am Berg",
+ "See the webcams": "Webcams ansehen",
+ "See which slopes are open": "Offene Pisten ansehen",
+ "Travelling later? See the usual temperatures": "Sie reisen später? Übliche Temperaturen ansehen",
+ "Your ski pass costs less with us": "Ihr Skipass kostet bei uns weniger",
+ "€10 off each adult or child pass": "10 € Rabatt pro Erwachsenem oder Kind",
+ "€20 to €50 off a family pass": "20 bis 50 € Rabatt auf einen Familienpass",
+ "Free to cancel or change before arrival": "Vor der Anreise kostenlos stornieren oder ändern",
+ "No deposit, you pay with the rest of your booking": "Keine Anzahlung, Sie zahlen mit dem Rest der Buchung",
+ "Open-Meteo forecast for 2,300 m": "Vorhersage von Open-Meteo für 2.300 m",
+ "Snow depth from the official resort report, not live. Six-day pass offer checked on 22 December 2026.": "Schneehöhe aus dem offiziellen Bericht des Skiorts, nicht live. Angebot für Sechs-Tage-Pässe, geprüft am 22. Dezember 2026.",
+ "Rooms, beds and equipment": "Zimmer, Betten und Ausstattung",
+ "Prices and booking": "Preise und Buchung",
+ "Extras, check-in and address": "Extras, Check-in und Adresse",
+ "days": "Tage",
+ "Measured on {x}": "Gemessen am {x}",
+ "today": "heute",
+ "yesterday": "gestern",
+ "{n} days ago": "vor {n} Tagen",
+ "Why Val Thorens?": "Warum Val Thorens?",
+ "Compare with Les Menuires, Méribel and Courchevel": "Mit Les Menuires, Méribel und Courchevel vergleichen",
+ "92 slopes": "92 Pisten",
+ "Easy forest slopes": "Leichte Waldpisten",
+ "Nursery and ski kindergarten": "Kinderkrippe und Skikindergarten",
+ "High up, lively in the evening": "Hoch gelegen, abends lebhaft",
+ "Sunny family village": "Sonniger Familienort",
+ "Show tips": "Tipps anzeigen",
+ "Hide tips": "Tipps ausblenden",
+ "From 3 years": "Ab 3 Jahren",
+ "From 5 years": "Ab 5 Jahren",
+ "Up to 6 for the youngest": "Bis 6 bei den Jüngsten",
+ "Up to 8, beginners 6": "Bis 8, Anfänger bis 6",
+ "Up to 8": "Bis 8",
+ "Solve puzzles with a tablet at the top of Cime Caron.": "Mit dem Tablet Rätsel lösen, oben auf der Cime Caron.",
+ "A marked run of more than five kilometres.": "Eine markierte Strecke von über fünf Kilometern.",
+ "Indoor pool and sports spaces in the village.": "Hallenbad und Sportflächen im Ort.",
+ "Free to cancel or change before arrival. No deposit.": "Vor der Anreise kostenlos stornieren oder ändern. Keine Kaution.",
+ "Prices for the week of 26 December, with our discount of €10 per person or €20 to €50 per family. A family pass covers up to 2 adults and their children aged 5–17.": "Preise für die Woche ab 26. Dezember, mit unserem Rabatt von 10 € pro Person oder 20 bis 50 € pro Familie. Ein Familienpass gilt für bis zu 2 Erwachsene und ihre Kinder von 5 bis 17 Jahren.",
+ "Compare the bedrooms, the walk to the slopes and what the price includes.": "Vergleichen Sie die Schlafzimmer, den Weg zur Piste und was der Preis enthält.",
+ "See places to stay": "Unterkünfte ansehen",
+ "Snow days: own calculation for this thesis with data from Deutscher Wetterdienst and Météo-France. German stations: 1961–1990 and 2017–2026. French resorts: 1981–1990 and 2017–2026.": "Schneetage: eigene Berechnung für diese Bachelorarbeit mit Daten des Deutschen Wetterdienstes und von Météo-France. Deutsche Stationen: 1961–1990 und 2017–2026. Französische Skiorte: 1981–1990 und 2017–2026.",
+ "Height, slopes and season:": "Höhe, Pisten und Saison:",
+ "Val Thorens ski site": "Ski-Website von Val Thorens",
+ ". Places by the slopes:": ". Unterkünfte an der Piste:",
+ "The local pass is enough for Val Thorens and Orelle. For {x} more, you can also ski in Les Menuires, Méribel and Courchevel.": "Für Val Thorens und Orelle reicht der lokale Pass. Für {x} mehr fahren Sie auch in Les Menuires, Méribel und Courchevel.",
+ "Days without a symbol show usual values.": "Tage ohne Symbol zeigen übliche Werte.",
+ "Usual values, with snow on about {n} of {m} days. The forecast starts on {x}.": "Übliche Werte, mit Schnee an etwa {n} von {m} Tagen. Die Vorhersage beginnt am {x}.",
+ "new snow on {x}": "Neuschnee am {x}",
+ "last snowfall": "letzter Schneefall",
+ "Avalanche risk": "Lawinengefahr",
+ "{n} cm of new snow in the next 12 hours": "{n} cm Neuschnee in den nächsten 12 Stunden",
+ "Hardly any new snow in the next 12 hours": "Kaum Neuschnee in den nächsten 12 Stunden",
+ "{a} cm village, {b} cm top": "{a} cm im Ort, {b} cm oben",
+ "Europe’s highest ski resort has been named the World’s Best Ski Resort eleven times, most recently in November 2026.": "Der höchstgelegene Skiort Europas wurde elfmal als „World’s Best Ski Resort“ ausgezeichnet, zuletzt im November 2026.",
+ "Snow from November to May": "Schnee von November bis Mai",
+ "The village lies at 2,300 m, and almost all slopes are above 2,000 m. Six glaciers rise above the resort. This winter you can ski from 21 November to 2 May.": "Der Ort liegt auf 2.300 m, fast alle Pisten liegen über 2.000 m. Über dem Ort ragen sechs Gletscher auf. In diesem Winter können Sie vom 21. November bis 2. Mai Ski fahren.",
+ "Skiing from the door": "Mit Ski bis vor die Tür",
+ "Most places to stay are right by the slopes. In winter, cars stay in the car parks and free shuttles run through the village.": "Die meisten Unterkünfte liegen direkt an der Piste. Im Winter bleiben Autos auf den Parkplätzen, und kostenlose Busse fahren durch den Ort.",
+ "Slopes for every level": "Pisten für jedes Können",
+ "The view from Cime Caron": "Die Aussicht von der Cime Caron",
+ "A cable car takes you up to 3,200 m. From the top you can see more than 1,000 peaks.": "Eine Seilbahn bringt Sie auf 3.200 m. Von oben sehen Sie mehr als 1.000 Gipfel.",
+ "High resorts keep their snow": "Hoch gelegene Skiorte behalten ihren Schnee",
+ "Days per winter with at least 30 cm of snow": "Tage pro Winter mit mindestens 30 cm Schnee",
+ "Eight low German stations": "Acht tief gelegene Stationen in Deutschland",
+ "Eight high French resorts": "Acht hoch gelegene Skiorte in Frankreich",
+ "Usual temperatures": "Übliche Temperaturen",
+ "By day and at night, in the village": "Am Tag und in der Nacht, im Ort",
+ "January": "Januar",
+ "February": "Februar",
+ "March": "März",
+ "April": "April",
+ "Beginner area, four free lifts": "Anfängerbereich, vier kostenlose Lifte",
+ "Enlarge": "Vergrößern",
+ "Your booking": "Ihre Buchung",
+ "Thesis prototype, version 8. This is not the live ski-france.com website.": "Prototyp einer Bachelorarbeit, Version 8. Dies ist nicht die echte Website ski-france.com.",
+ "Close": "Schließen",
+ "Beginners start on four free moving carpets. Good skiers have about 150 km of slopes with Orelle, and about 600 km in Les 3 Vallées.": "Anfänger starten auf vier kostenlosen Förderbändern. Geübte haben mit Orelle rund 150 km Pisten und in Les 3 Vallées rund 600 km."
+}
+const LANG=(()=>{try{return localStorage.t3lang==='de'?'de':'en'}catch{return 'en'}})(),LOC=LANG==='de'?'de-DE':'en-GB'
+function t(s,v={}){if(LANG==='de'&&!(s in DE))console.warn('No German text: '+s);let x=LANG==='de'?DE[s]??s:s;for(const k in v)x=x.replaceAll(`{${k}}`,v[k]);return x}
+if(LANG==='de'){
+ document.documentElement.lang='de'
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n
+ while(n=w.nextNode()){const s=n.data.trim();if(s&&s in DE&&!n.parentElement.closest('script,[translate=no]'))n.data=n.data.replace(s,()=>DE[s])}
+ for(const a of ['aria-label','alt','data-l'])for(const e of document.querySelectorAll(`[${a}]`))if(e.getAttribute(a) in DE)e.setAttribute(a,DE[e.getAttribute(a)])
+}
+for(const b of document.querySelectorAll('[data-lang]')){
+ b.setAttribute('aria-pressed',b.dataset.lang===LANG)
+ b.addEventListener('click',()=>{
+  if(b.dataset.lang===LANG)return
+  // The page loads again in the other language.
+  try{localStorage.t3lang=b.dataset.lang}catch{}
+  location.hash='';location.reload()
+ })
+}
+const by=id=>document.getElementById(id)
+const fmt=o=>new Intl.DateTimeFormat(LOC,{timeZone:'Europe/Paris',...o})
+const time=fmt({hour:'2-digit',minute:'2-digit'}),wday=fmt({weekday:'short'}),date=fmt({day:'numeric',month:'long',year:'numeric'}),iso=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'})
+const icons={
+ sun:'<circle cx="16" cy="16" r="6" fill="#ffc72c"/><path d="M16 1v5m0 20v5M1 16h5m20 0h5M5 5l4 4m14 14 4 4m0-22-4 4M9 23l-4 4" stroke="#ffc72c"/>',
+ moon:'<path d="M23 23a11 11 0 0 1-13-16 11 11 0 1 0 13 16Z" fill="#cfe2f1"/>',
+ cloud:'<path d="M7 23a5 5 0 0 1-1-10 8 8 0 0 1 15-2 6 6 0 0 1 3 12Z" fill="#d6e5f1"/>',
+ part:'<circle cx="10" cy="10" r="6" fill="#ffc72c"/><path d="M11 25a5 5 0 0 1-1-10 8 8 0 0 1 14 1 5 5 0 0 1 1 9Z" fill="#e1edf6"/>',
+ snow:'<path d="M8 19a4 4 0 0 1-.5-8 7 7 0 0 1 13-.5 4 4 0 0 1 4 8.5Z" fill="#dfeef8"/><path d="M9 23v6m-2.500-4.500 5 3m0-3-5 3M21 23v6m-2.500-4.500 5 3m0-3-5 3" stroke="#8fe3ff"/>',
+ rain:'<path d="M8 19a4 4 0 0 1-.5-8 7 7 0 0 1 13-.5 4 4 0 0 1 4 8.5Z" fill="#dfeef8"/><path d="m10 23-2 5m10-5-2 5m10-5-2 5" stroke="#7cc4f0"/>',
+ fog:'<path d="M3 9h23M6 15h23M3 21h23" stroke="#c9dcea"/>',
+ storm:'<path d="M8 19a4 4 0 0 1-.5-8 7 7 0 0 1 13-.5 4 4 0 0 1 4 8.5Z" fill="#d5e0ee"/><path d="m18 18-6 7h5l-3 6 8-8h-5l4-5Z" fill="#ffc72c"/>'
+}
+function sky(c,day=1){
+ if(c===0)return day===0?['moon',t('Clear night')]:['sun',t('Sunny')]
+ if(c===1||c===2)return day===0?['cloud',t('Partly cloudy')]:['part',t('Partly sunny')]
+ if(c===3)return ['cloud',t('Overcast')]
+ if(c===45||c===48)return ['fog',t('Fog')]
+ if([71,73,75,77,85,86].includes(c))return ['snow',t('Snow')]
+ if([95,96,99].includes(c))return ['storm',t('Thunderstorms')]
+ if(Number.isFinite(c))return ['rain',t('Rain or drizzle')]
+ return ['cloud',t('Forecast')]
+}
+function glyph(key,label){return '<svg class="wx-glyph" role="img" aria-label="'+label+'" viewBox="0 0 32 32" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><title>'+label+'</title>'+icons[key]+'</svg>'}
+const num=Number.isFinite,round=n=>Math.round(n)||0,deg=n=>{n=round(n);return (n<0?'−'+-n:n)+'°'}
+const show=n=>n>0&&n<.5?'<1':String(round(n))
+const daysAgo=t=>Math.round((Date.parse(iso.format(Date.now()))-Date.parse(iso.format(t)))/864e5)
+function weather(d){
+ const now=d?.forecast?.[0],week=(d?.weekly||[]).filter(r=>[r.t,r.low,r.high,r.snow].every(num))
+ const ok=num(now?.temp_c)&&week.length===7
+ by('data').hidden=!ok;by('empty').hidden=ok
+ by('fetched').textContent=ok?', '+time.format(now.fetched_ms):''
+ if(!ok)return false
+ const [icon,label]=sky(now.code,now.day)
+ by('icon').innerHTML=glyph(icon,label)
+ by('temp').textContent=deg(now.temp_c)+'C'
+ by('sky').textContent=label
+ by('detail').textContent=(num(now.wind_kmh)?t('Wind {n} km/h',{n:round(now.wind_kmh)})+', ':'')+time.format(now.valid_ms)
+ by('week').innerHTML=week.map(r=>{const [i,l]=sky(r.code);return '<li><b>'+wday.format(r.t)+'</b>'+glyph(i,l)+deg(r.high)+'<i>'+deg(r.low)+'</i><em>'+show(r.snow)+' cm</em></li>'}).join('')
+ const total=week.reduce((a,r)=>a+r.snow,0)
+ by('sum').textContent='7 '+t('days')+': '+(total>=.5?t('About {n} cm of new snow.',{n:show(total)}):t(total>0?'Less than 1 cm of new snow.':'No new snow.'))
+ return true
+}
+function snow(d){
+ const rows=d?.snow||[],get=l=>rows.find(r=>r.location===l&&Number.isInteger(r.depth_cm))
+ for(const l of ['village','upper'])by(l).textContent=get(l)?get(l).depth_cm+' cm':'–'
+ const fresh=d?.report?.new_snow;by('new-box').hidden=!fresh||Date.now()-fresh.read_ms>1728e5;if(fresh)by('new').textContent=fresh.cm+' cm'
+ const at=Date.parse((get('village')||get('upper'))?.reported_at)
+ if(!num(at)){by('measured').textContent=t('No snow report available.');return}
+ const n=daysAgo(at)
+ by('measured').textContent=t('Measured on {x}',{x:date.format(at)})+(n===0?', '+t('today'):n===1?', '+t('yesterday'):n>1?', '+t('{n} days ago',{n}):'')+'.'
+}
+let timer,failed=0
+async function load(ask=true){
+ clearTimeout(timer)
+ let d;try{const r=await api('/api/guide',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(r.ok)d=await r.json()}catch{}
+ if(!d&&++failed<5){timer=setTimeout(load,2000,ask);return}
+ if(d){failed=0;snow(d)}
+ if(weather(d)){timer=setTimeout(load,3e5);return}
+ if(d&&(ask||d.refreshing)){
+  by('retry').hidden=true;by('status').textContent=t('Loading the forecast…')
+  if(ask&&!d.refreshing)try{await api('/api/forecast-refresh',{method:'POST',signal:AbortSignal.timeout(16000)})}catch{}
+  timer=setTimeout(load,1000,false);return
+ }
+ by('status').textContent=t('The forecast is not available right now.');by('retry').hidden=false
+ timer=setTimeout(load,3e5)
+}
+by('retry').addEventListener('click',()=>load())
+load()
+</script>
+</body></html>

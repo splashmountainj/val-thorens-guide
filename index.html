@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://api.skaping.com https://skaping.s3.gra.io.cloud.ovh.net https://www.trinum.com; frame-src https://www.skaping.com https://app.webcam-hd.com https://m.itinemap.com; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com; form-action 'none'; base-uri 'none'">
+<script type="importmap">{"imports":{"node:fs":"./online-node.mjs","node:crypto":"./online-node.mjs"}}</script>
+<script>const online=import('./online.mjs'),api=(...x)=>online.then(m=>m.api(...x));online.catch(()=>{})</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Val Thorens guide | ski-france.com (thesis prototype v8)</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#0c2340;--mid:#33495e;--blue:#0b5cab;--deep:#07294f;--red:#d42e1a;--rule:#cfdde9;--ice:#e6f1fa;--sun:#ffc72c;
+ --green:#16803f;--bluep:#0a6fc2;--redp:#d42e1a;--blackp:#1b1b1b;--pink:#c23d8f;--slant:-14deg;
+ --sign:Bahnschrift,'Avenir Next Condensed','Roboto Condensed',sans-serif-condensed,'DIN Condensed','Arial Narrow',sans-serif;
+ scroll-padding-top:81.9px;scrollbar-color:#8fb0cc #eef4f9;accent-color:var(--blue)}
+html{background:#fff}
+/* Smooth moves start once the page is loaded. Before that they would end in the wrong place. */
+.loaded{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17.9px/1.55 'Segoe UI',system-ui,sans-serif;caret-color:var(--red);overflow-x:clip}
+::selection{background:var(--sun);color:var(--ink)}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,figure{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+h1,h2,h3,.sign{font-family:var(--sign);font-stretch:75%;font-weight:700;line-height:1;text-wrap:balance}
+h1{font-style:italic;text-transform:uppercase;letter-spacing:-.01em}
+h2{font-size:clamp(31.5px,3.26vw,42px)}
+h3{font-size:24.2px;line-height:1.15}
+a{color:var(--blue);font-weight:650;text-underline-offset:4px;text-decoration-thickness:1.5px}
+button,select{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.wrap{width:min(1171.8px,92%);margin:auto}
+.note{font-size:16.8px;color:var(--mid);max-width:74ch}
+.lead{color:var(--mid);max-width:62ch;margin-top:8px;font-size:17.9px}
+/* The slanted tab comes from the ski-france logo. */
+.btn{position:relative;z-index:0;display:inline-block;border:0;background:none;color:#fff;font-weight:700;text-decoration:none;padding:13.7px 27.3px;white-space:nowrap;text-align:center}
+.btn::before{content:"";position:absolute;inset:0 7px;z-index:-1;background:var(--red);transform:skewX(var(--slant));transition:inset .2s cubic-bezier(.2,.7,.2,1),background .2s}
+.btn:hover::before{inset:0 2px;background:#b52312}
+/* Red is for the one main action. Everything else is quiet. */
+.btn.quiet{color:var(--blue)}.btn.quiet::before{background:#fff;border:2px solid var(--blue)}.btn.quiet:hover::before{background:var(--ice)}
+
+header{position:sticky;top:0;z-index:9;background:#fff}
+header .wrap{height:65.1px;display:flex;align-items:center;gap:27.3px}
+.logo{zoom:1.05;flex:none;width:198px;height:35px;overflow:hidden;text-indent:-9999px;background:url(photo1.png) -165px -146px/400px 700px no-repeat}
+nav{display:flex;gap:25.2px;margin:auto}
+.lang{display:flex;flex:none}
+.lang button{border:0;background:none;padding:9px 8px;font-size:16.8px;color:var(--blue);border-bottom:3px solid transparent}
+.lang button:hover{border-color:var(--rule)}
+.lang [aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--red)}
+nav a{color:var(--ink);font-size:16.8px;text-decoration:none;padding:8px 0;border-bottom:3px solid transparent}
+nav a:hover{border-color:var(--red)}
+header .btn{padding:9px 23.1px;font-size:16.8px}
+
+.hero{position:relative;color:#fff;background:linear-gradient(180deg,#07294f00 45%,#07294fd9),linear-gradient(100deg,#07294fd9,#07294f00 58%),url(photo0.jpg) 50% 42%/cover #0c3d6d;padding:clamp(50.4px,7.6vh,109.2px) 0 75.6px}
+h1{white-space:nowrap;font-size:clamp(65.1px,11.55vw,163.8px);line-height:.84;margin-left:-.115em}
+.tag{font-size:clamp(19.9px,1.78vw,24.2px);margin-top:21px;max-width:30ch;line-height:1.35}
+.facts{display:flex;flex-wrap:wrap;gap:8px 31.5px;margin-top:23.1px;font-size:17.9px;font-variant-numeric:tabular-nums}
+.facts b{font-family:var(--sign);font-stretch:75%;font-size:30.5px;line-height:1;margin-right:6px}
+
+.planner{position:relative;width:min(955.5px,100%);margin:-50.4px auto 0;background:#fff;box-shadow:0 12.6px 31.5px #07294f33;display:grid;grid-template-columns:346.5px 1fr 1fr auto;align-items:end;gap:14.7px;padding-right:16.8px}
+.planner .head{position:relative;z-index:0;align-self:stretch;color:#fff;padding:12.6px 46.2px 13.7px 23.1px}
+.planner .head::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--blue);clip-path:polygon(0 0,100% 0,calc(100% - 27.3px) 100%,0 100%)}
+.planner h2{font-size:28.4px;margin:0}
+.planner .head p{font-size:16.8px;line-height:1.35;margin-top:5px}
+.planner>:not(.head){margin-bottom:13.7px}
+.field label,.lab{display:block;font-size:16.8px;font-weight:650;margin-bottom:4px}
+select{width:100%;height:50.4px;border:1.5px solid #8aa5ba;background:#fff;padding:0 10px}
+.step{display:grid;grid-template-columns:46.2px 1fr 46.2px;border:1.5px solid #8aa5ba;text-align:center;align-items:center}
+.step button{height:47.2px;border:0;background:var(--ice);font-size:23.1px;color:var(--blue)}
+.step button:hover:enabled{background:#cfe4f5}
+.step button:disabled{color:#8aa5ba;cursor:default}
+.step output{font-weight:700;font-variant-numeric:tabular-nums}
+.planner input{width:100%;height:44.1px;border:1.5px solid #8aa5ba;background:#fff;padding:0 12.6px;font:inherit;color:inherit;border-radius:0}
+.planner input[aria-invalid=true]{border-color:#9c2212}
+.planner .btn{font:inherit;font-weight:700;cursor:pointer;padding:9px 25.2px}
+.under{padding-top:12.6px;text-align:center}
+.link{border:0;background:none;padding:4px 0;color:var(--blue);font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.err{color:#9c2212;font-weight:650}
+section.block{padding:63px 0 0}
+#ski-schools{padding-bottom:63px}
+.sechead{display:flex;flex-wrap:wrap;align-items:end;gap:10px 29.4px}
+.sechead h2{margin-right:auto}
+.sechead p{display:flex;flex-wrap:wrap;gap:4px 25.2px;padding-bottom:5px}
+.sub{font-size:24.2px}
+.booked .choosing,body:not(.booked) .mine{display:none!important}
+.result{margin-top:58.8px;padding:0}
+.result .btn{font:inherit;font-weight:700;cursor:pointer}
+.booking{display:flex;flex-wrap:wrap;gap:2px 23.1px;margin-top:4px;color:var(--mid);align-items:baseline}
+.before{display:grid;grid-template-columns:1fr 1.25fr;gap:16.8px;margin-top:16.8px}
+.before>div{background:var(--ice);padding:15.8px 21px 16.8px;min-width:0}
+.check{display:grid;grid-template-columns:auto 1fr;gap:8px 18.9px;align-content:center;align-items:center}
+.check p{margin-top:3px;line-height:1.45}.check .btn{grid-column:2;justify-self:start;margin:4px 0 0 -7px}
+.check .tab-date{min-width:88.2px;text-align:center;background:var(--c);color:#fff;font-family:var(--sign);font-stretch:75%;line-height:1.05;padding:9px 12.6px 10px;font-size:17.9px}
+.check .tab-date b{display:block;font-size:35.7px;line-height:1}
+.check svg{width:46.2px;display:block}
+.check{--c:var(--blue)}.check[data-state=soon]{--c:#8a5200;background:#fff5d3}.check[data-state=late]{--c:#9c2212;background:#fdebe7}
+.check[data-state=late] h3{color:#9c2212}
+.staywx ol{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;text-align:center;gap:5px;margin-top:10px;line-height:1.35;font-variant-numeric:tabular-nums}
+.staywx li{background:#fff;border:1px solid #bcd0e0;padding:5px 1px 6px}
+.staywx li :is(b,span,strong,i,em){display:block;font-style:normal}
+.staywx b,.staywx span{font-size:16.8px}.staywx span{color:var(--mid)}.staywx svg{width:33.6px;display:block;margin:3px auto}
+.staywx strong{font-size:18.9px;margin-top:3px}.staywx i{color:var(--mid);font-size:16.8px}.staywx em{color:var(--blue);font-size:16.3px;font-weight:650}
+.staywx .note{margin-top:6px}
+.staywx svg path[fill="#d6e5f1"],.staywx svg path[fill="#dfeef8"],.staywx svg path[fill="#e1edf6"],.staywx svg path[fill="#d5e0ee"]{fill:#8fb0cc}.staywx svg path[stroke="#8fe3ff"],.staywx svg path[stroke="#7cc4f0"],.staywx svg path[stroke="#c9dcea"]{stroke:#0b5cab}.staywx svg [fill="#ffc72c"]{fill:#e39a00}.staywx svg [stroke="#ffc72c"]{stroke:#e39a00}
+.weekhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 27.3px;margin-top:21px}
+.weekhead .lead{margin:0;max-width:none}
+#p-note{max-width:none}
+.news{background:#fff5d3;padding:11px 16.8px;margin:12.6px 0;font-weight:650}
+.days{margin-top:8px;border-top:2px solid var(--ink)}
+.day{display:grid;grid-template-columns:77.7px 220.5px 1fr 231px;gap:4px 18.9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.day .when{font-size:16.8px;color:var(--mid);white-space:nowrap}.day .when b{font-family:var(--sign);font-stretch:75%;font-size:25.2px;line-height:1;color:var(--ink);margin-left:5px}
+.day h3{font-size:22.1px}
+.day .tip{grid-column:2/-1;max-width:86ch;padding-bottom:4px}
+.day .act{text-align:right;font-size:16.8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 23.1px}
+.chips button{display:flex;align-items:center;gap:9px;border:0;background:none;padding:3px 0;font-size:17.9px}
+.chips button:hover{text-decoration:underline;text-underline-offset:4px}
+.early{margin-top:12.6px}.early b{margin-right:4px}.early li{margin-top:4px}
+.mark{flex:none;width:10px;height:18.9px;transform:skewX(var(--slant));background:var(--c);border:2px solid var(--c)}
+.mark.shut{background:repeating-linear-gradient(45deg,#fff 0 2px,#cfdde9 2px 4px);border-color:#9fb3c4}
+.schools{width:100%;border-collapse:collapse;margin-top:14.7px}
+.schools :is(th,td){text-align:left;vertical-align:baseline;padding:9px 23.1px 9px 0;border-bottom:1px solid var(--rule);font-weight:400;line-height:1.45}
+.schools thead th{font-size:16.8px;color:var(--mid);padding:0 23.1px 6px 0;border-bottom:2px solid var(--ink)}
+.schools tbody th{width:157.5px;font-weight:650}
+.passes{margin-top:63px;background:var(--ice);padding:37.8px 0}
+.passbox{display:grid;grid-template-columns:1.55fr 1fr;gap:25.2px 42px;margin-top:16.8px;align-items:start}
+.prices{width:100%;border-collapse:collapse;background:#fff;font-variant-numeric:tabular-nums}
+.prices :is(th,td){padding:5px 21px;text-align:right;border-top:1px solid #e4edf4;font-weight:400}
+.prices th:first-child{text-align:left}
+.prices td{font-weight:650;width:36%}
+.prices thead th{background:var(--ink);color:#fff;border:0;font-family:var(--sign);font-stretch:75%;font-weight:700;font-size:23.1px;line-height:1.1;padding:9px 21px 10px;vertical-align:top}
+.prices thead span{display:block;font:16.8px/1.35 'Segoe UI',system-ui,sans-serif;margin-top:3px;color:#d9e9f6}
+.prices .total :is(th,td){background:#fff5d3;padding:9px 21px;font-weight:700}
+.prices .total td b{font-family:var(--sign);font-stretch:75%;font-size:31.5px;line-height:1}
+.prices .total small{display:block;font-size:16.8px;font-weight:400;color:#4d4326}
+.prices .used{background:#fff5d3}
+.party{display:grid;grid-template-columns:1fr 1fr;gap:14.7px;margin-bottom:14.7px}.party .step{background:#fff}
+.passside .btn{margin:14.7px 0 0 -7px}
+.warn{color:#9c2212!important;font-weight:650}
+.passes .note{margin-top:12.6px;max-width:none}
+
+.now{padding:48.3px 0 0}
+.nowgrid{display:grid;grid-template-columns:1.15fr 1fr;margin-top:14.7px;border:1px solid var(--rule)}
+.wx{background:var(--deep);color:#fff;padding:0 25.2px 16.8px;display:flex;flex-direction:column;gap:14.7px;min-width:0;font-variant-numeric:tabular-nums}
+.wxtabs{display:grid;grid-template-columns:1fr 1fr;margin:0 -25.2px}
+.wxtabs button{background:#0b3a6b;border:0;border-top:4px solid transparent;color:#d9e9f6;padding:6px 0 7px;font-family:var(--sign);font-stretch:75%;font-size:21px;font-weight:700;line-height:1}
+.wxtabs button:hover{background:#0f4680}
+.wxtabs [aria-pressed=true]{background:var(--deep);border-color:var(--red);color:#fff}
+.wxhead{display:flex;align-items:center;gap:14.7px;margin-bottom:16.8px}
+.wxhead svg{width:48.3px;flex:none;display:block}
+.wxhead strong{font-family:var(--sign);font-stretch:75%;font-size:52.5px;line-height:.9;letter-spacing:-.02em}
+.wxhead b{display:block;font-size:18.9px}.wxhead span{font-size:16.8px;color:#c5dcef;line-height:1.3}
+#wx-day{margin-left:auto;text-align:right;color:#8fe3ff;font-weight:650;font-size:16.8px;line-height:1.35;max-width:21ch}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;text-align:center;font-size:16.8px;line-height:1.4}
+.strip li{background:#0f3c6c;border:1px solid #356493;padding:6px 1px 7px}
+.strip svg{width:33.6px;display:block;margin:4px auto}
+.strip :is(b,span,strong,i,em){display:block;font-style:normal}.strip strong{font-size:19.9px}.strip i{color:#b9d3e8}
+.strip em{color:#8fe3ff;font-weight:650}
+.retry{background:#fff;color:var(--ink);border:0;padding:9px 16.8px;margin-top:10px;font-weight:650}
+.sheet{background:#fff;padding:13.7px 23.1px 16.8px;display:flex;flex-direction:column}
+#r-body{flex:1;display:grid;grid-template-columns:117.6px 1fr;gap:0 23.1px;margin-top:13.7px;align-items:center}
+.ruler{border:0;background:#dbe5ed;padding:0;height:168px;grid-row:1/3;overflow:hidden;position:relative;display:block}
+.ruler img{width:100%;height:100%;object-fit:cover;object-position:47.6% 0;display:block;transform:scale(1.35);transform-origin:50% 38%}
+.ruler::after{content:"Snowcam";position:absolute;left:0;bottom:0;background:var(--ink);color:#fff;font-size:16.3px;font-weight:650;padding:2px 9px}
+.ruler:hover::after{background:var(--blue)}
+.fresh{align-self:end}.fresh strong{display:block;font-family:var(--sign);font-stretch:75%;font-size:52.5px;line-height:.95;letter-spacing:-.02em}
+.fresh strong.words{font-size:37.8px;line-height:1.05}
+.fresh small{font-size:26.2px;margin-left:4px}.fresh span{font-family:'Segoe UI',system-ui,sans-serif;font-size:17.9px;letter-spacing:0;margin-left:9px}
+.sheethead{display:flex;justify-content:space-between;align-items:baseline;gap:16.8px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.sheethead time{font-size:16.8px;color:var(--mid);white-space:nowrap}
+.more{display:grid;grid-template-columns:auto 1fr;gap:2px 14.7px;font-size:16.8px;line-height:1.4;align-self:start;margin-top:10px}
+.more dt{color:var(--mid)}
+.risk{display:inline-flex;gap:3px;margin-left:8px;vertical-align:-1px}
+.risk i{width:9px;height:14.7px;background:#dbe5ed;transform:skewX(var(--slant))}
+.risk i.on{background:#e07a00}
+.open{background:var(--ice);margin-top:14.7px;padding:12.6px 23.1px}
+.openrow{display:grid;grid-template-columns:auto 178.5px 1fr;gap:10px 25.2px;align-items:center}
+.count{font-family:var(--sign);font-stretch:75%;font-weight:700;line-height:.9}
+.count b{font-size:63px;letter-spacing:-.03em}
+.count span{font-size:26.2px;color:var(--mid)}
+.open h3{font-size:23.1px}
+.open .lifts{margin-top:2px;color:var(--mid);font-size:16.8px}
+.rows{display:grid;grid-template-columns:1fr 1.2fr;gap:4px 23.1px}
+.rows li.row{display:grid;grid-template-columns:123.9px 1fr;gap:8px;align-items:center}
+.row>span{font-size:16.8px;white-space:nowrap}.row>span b{font-variant-numeric:tabular-nums}
+.bits{display:flex;flex-wrap:wrap;gap:3px 2px;padding-left:3px}
+.bits i{width:5px;height:15.8px;transform:skewX(var(--slant));background:var(--c);border:1.5px solid var(--c)}
+.bits i:not(.on){background:repeating-linear-gradient(45deg,#fff 0 2px,#cfdde9 2px 4px);border-color:#9fb3c4}
+summary{cursor:pointer;font-weight:650;color:var(--blue);width:fit-content}
+
+.cams{padding:58.8px 0 0}
+.arrows{display:flex;gap:4px}
+.arrows button{position:relative;z-index:0;width:58.8px;height:46.2px;border:0;background:none;color:#fff;display:grid;place-items:center}
+.arrows button::before{content:"";position:absolute;inset:0 5px;z-index:-1;background:var(--ink);transform:skewX(var(--slant))}
+.arrows button:hover::before{background:var(--blue)}
+.arrows button:disabled::before{background:#b9c9d6}
+.arrows svg{width:21px}
+.reel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:12.6px;padding:4px 4px 10px;scrollbar-width:thin}
+.reel li{flex:0 0 calc((100% - 73.5px)/8);min-width:134.4px;scroll-snap-align:start}
+.reel button{display:block;width:100%;border:0;background:none;padding:0;text-align:left;font-size:16.8px;line-height:1.25}
+.thumb{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(160deg,#a9c8e2,#e6f1fa);margin-bottom:5px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.reel button:hover img{transform:scale(1.06)}
+.reel [aria-pressed=true]{font-weight:700}
+.reel [aria-pressed=true] .thumb{outline:4px solid var(--red);outline-offset:-4px}
+.big3{width:min(1554px,96%);margin:8px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14.7px}
+.big3 figure{background:var(--ink);color:#fff}
+.big3 iframe{display:block;width:100%;aspect-ratio:25/16;border:0;background:#123a63 50%/cover}
+.big3 figcaption{padding:7px 14.7px 8px}
+.big3 figcaption b{font-family:var(--sign);font-stretch:75%;font-size:22.1px;line-height:1.1}
+
+.ski{display:grid;grid-template-columns:1.12fr 1fr;gap:29.4px;align-items:start;margin-top:23.1px}
+.views{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-bottom:10px}
+.tab{border:0;background:var(--ice);color:var(--blue);font-weight:650;font-size:16.8px;padding:7px 14.7px}
+.tab:hover{background:#cfe4f5}
+.tab[aria-pressed=true]{background:var(--ink);color:#fff}
+.map{position:relative;overflow:hidden;aspect-ratio:2406/1812;background:#cfe3f1}
+.map .inner{position:absolute;inset:0;transform-origin:0 0;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.map img{width:100%;height:100%;display:block}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.map .wait{position:absolute;inset:0;background:#fff;display:grid;place-items:center;color:var(--mid)}
+.pin{position:absolute;width:33.6px;height:33.6px;margin:-16.8px;border-radius:50%;border:2.5px solid #fff;color:#fff;font-size:16.8px;font-weight:700;display:grid;place-items:center;padding:0;transform:scale(calc(1/var(--z,1)));box-shadow:0 2px 5px #0006}
+.pin[aria-pressed=true]{outline:5px solid var(--sun);outline-offset:0}
+.map .reset{position:absolute;z-index:2;left:0;bottom:0;background:#fff;color:var(--blue);border:0;padding:11px 16.8px;font-size:16.8px;font-weight:650}
+.map .reset:hover{background:var(--ice)}
+.map .enlarge{left:auto;right:0;display:flex;align-items:center;gap:9px;background:var(--ink);color:#fff}.map .enlarge:hover{background:var(--blue)}
+.enlarge svg{width:19.9px}
+.mapinfo{display:none}
+.map.big{position:fixed;inset:0;z-index:30;margin:auto;width:min(100vw,calc(100dvh*1.3278));height:min(100dvh,calc(100vw/1.3278));aspect-ratio:auto;box-shadow:0 0 0 100vmax #07294fe6}
+.map.big .mapinfo:not(:empty){display:block;position:absolute;z-index:2;left:0;top:0;max-width:min(546px,100%);background:#fff;padding:10px 16.8px 11px;line-height:1.4}.mapinfo b{display:block}
+.green{background:var(--green)}.bluer{background:var(--bluep)}.redr{background:var(--redp)}.black{background:var(--blackp)}.pink{background:var(--pink)}
+.runs button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:5px 6px;display:grid;grid-template-columns:29.4px 1fr auto;gap:12.6px;align-items:center}
+.runs button:hover{background:#f3f8fc}
+.runs [aria-pressed=true]{background:#fff5d3}
+.dot{width:29.4px;height:29.4px;border-radius:50%;color:#fff;font-size:16.8px;font-weight:700;display:grid;place-items:center}
+.runs{margin-top:6px}
+.runs b{display:block;font-size:17.9px;line-height:1.3;font-weight:600}
+.runs .t{display:none;font-size:16.8px;color:var(--mid);line-height:1.4}
+.runs [aria-pressed=true] .t{display:block}
+.st{font-size:16.8px;font-weight:700;white-space:nowrap;color:var(--green);line-height:1.6}
+.st[data-s=''],.st[data-s=unknown]{color:var(--mid)}.st[data-s=closed]{color:#9c2212}.st[data-s=part],.st[data-s=later]{color:#8a5200}
+
+.board{margin-top:8px}
+.boardhead{display:flex;flex-wrap:wrap;align-items:end;gap:10px 29.4px;padding:14.7px 0 12.6px}
+.boardhead p{color:var(--mid);margin-right:auto}
+.boardhead input[type=search]{height:46.2px;width:220.5px;border:1.5px solid #8aa5ba;padding:0 12.6px;font:inherit;border-radius:0;background:#fff}
+.tick{display:flex;align-items:center;gap:9px;height:46.2px;cursor:pointer;font-weight:650}
+.tick input{width:21px;height:21px}
+.sectors{display:grid;grid-template-columns:repeat(4,1fr);gap:23.1px 27.3px;margin-top:4px;align-items:start}
+.sectors summary{list-style:none;width:100%;color:var(--ink);font-family:var(--sign);font-stretch:75%;font-size:23.1px;line-height:1.1;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:7px}
+.sectors summary::-webkit-details-marker{display:none}
+.sectors summary span{font:16.8px 'Segoe UI',system-ui,sans-serif;color:var(--mid)}
+.sectors details+details{margin-top:25.2px}
+.sectors li{display:grid;grid-template-columns:14.7px 1fr auto;gap:11px;align-items:center;padding:6px 4px;border-top:1px solid #cfdde9;font-size:16.8px;line-height:1.3}
+.sectors li span{font-size:16.3px;color:var(--mid);white-space:nowrap}
+.sectors li.is-closed b{color:#54697d;font-weight:400}
+.sectors li b{font-weight:600}
+.sectors li.is-closed span{color:#9c2212;font-weight:650}.sectors li.is-later span{color:#8a5200;font-weight:650}
+.sectors li.hit{background:#ffe9a8}
+.vs{display:none}
+.villages table{width:100%;border-collapse:collapse;margin-top:12.6px;table-layout:fixed}
+.villages :is(th,td){text-align:left;vertical-align:top;padding:9px 14.7px;border-bottom:1px solid var(--rule);font-size:16.8px}
+.villages thead th{font-family:var(--sign);font-stretch:75%;font-size:24.2px;line-height:1.05;border-bottom:2px solid var(--ink)}
+.villages tbody th,.villages thead td{width:165.9px;padding-left:0;font-weight:650}
+.villages thead td{border-bottom:2px solid var(--ink)}
+.villages .here{background:#fff}
+.villages thead .here{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.why{margin-top:63px;background:var(--ice);padding:0 0 35.7px}
+/* The photo runs to the right edge of the screen. The text keeps the left edge of the page. */
+.whytop{display:grid;grid-template-columns:minmax(0,1fr) 39%;gap:54.6px;padding-left:max(4%,calc((100% - 1171.8px)/2))}
+.whytop>div{padding:46.2px 0 42px}
+.whytop>img{width:100%;height:100%;object-fit:cover;object-position:24% 60%;display:block}
+.whytop .lead{font-size:21px;line-height:1.45;color:var(--ink);max-width:44ch;text-wrap:pretty}
+.reasons{display:grid;grid-template-columns:1fr 1fr;gap:23.1px 35.7px;margin-top:25.2px}
+.reasons p{margin-top:5px;text-wrap:pretty}
+.whyfacts{display:grid;grid-template-columns:1.5fr 1fr;gap:31.5px 54.6px;border-top:1px solid #b5cbdd;padding-top:27.3px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:16.8px 35.7px;margin-top:12.6px}
+.bars h4{margin:0 0 5px;font-size:17.9px;font-weight:650}
+.bars p{display:flex;align-items:center;gap:8px;margin-top:5px;color:var(--mid);font-size:16.8px;font-variant-numeric:tabular-nums}
+.bars span{flex:0 0 88.2px}.bars i{flex:none;height:17.9px;width:calc((100% - 144.9px)*var(--v));background:#8fb0cc}.bars b{color:var(--ink)}
+.bars .last i{background:var(--blue)}
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12.6px;text-align:center;line-height:1.35;font-variant-numeric:tabular-nums}
+.months li{background:#fff;border:1px solid #bcd0e0;padding:7px 2px 8px}.months :is(b,strong,i){display:block;font-style:normal}
+.months b{font-size:16.8px;font-weight:400}.months strong{font-size:23.1px}.months i{color:var(--mid);font-size:16.8px}
+.why details{margin-top:25.2px}
+.off{display:grid;grid-template-columns:repeat(3,1fr);gap:12.6px;margin-top:16.8px}
+.off a{min-height:288.8px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:18.9px 21px;background-size:cover;text-decoration:none;font-weight:400}
+.off h3{font-size:27.3px}.off a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.off p{margin-top:3px}
+.a1{background:linear-gradient(180deg,#07294f00 34%,#07294fcc 68%,#07294ff2),url(photo5.jpg) 40% 70%}
+.a2{background:linear-gradient(180deg,#07294f33 10%,#07294fcc 62%,#07294ff2),url(photo3.jpg) 20% 62%}
+.a3{background:linear-gradient(180deg,#07294f33 10%,#07294fcc 62%,#07294ff2),url(photo0.jpg) 3% 62%/300%!important}
+
+.stay{margin-top:0;color:#fff;background:linear-gradient(95deg,#07294fe6 14%,#07294f1a 78%),url(photo0.jpg) 50% 78%/cover;padding:50.4px 0 46.2px}
+.stay p{font-size:18.9px;margin:8px 0 18.9px;max-width:54ch}
+.stay .others{margin-top:27.3px}.stay .others ul{display:flex;flex-wrap:wrap;gap:6px 27.3px;margin-top:6px}.stay .others a{color:#fff}
+.stay .btn{padding:12.6px 29.4px;margin-left:-6px}
+footer{background:var(--ink);color:#c5dcef;padding:46.2px 0 33.6px;font-size:16.8px}
+footer a,footer summary{color:#fff}
+.foot{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:35.7px 46.2px}
+.foot h3{color:#fff;margin-bottom:8px}
+.foot li{margin:6px 0}.foot li a{font-weight:400;text-decoration:none}.foot li a:hover{text-decoration:underline}
+.about p{max-width:38ch}
+.social{display:flex;flex-wrap:wrap;gap:10px 12.6px;margin-top:14.7px}
+.social a{position:relative;z-index:0;display:flex;align-items:center;gap:9px;padding:10px 21px;text-decoration:none}
+.social a::before{content:"";position:absolute;inset:0 4px;z-index:-1;background:var(--blue);transform:skewX(var(--slant))}
+.social a:hover::before{background:var(--red)}
+.social svg{width:22.1px;flex:none}
+.legal{border-top:1px solid #ffffff2e;margin-top:31.5px;padding-top:16.8px;font-size:16.8px}
+.legal li{margin:7px 0}
+.bar{display:none}
+
+@media(max-width:1200px){
+ nav{display:none}.lang{margin-left:auto}
+ .planner{grid-template-columns:1fr 1fr auto;padding:0 21px 18.9px;gap:16.8px}.planner>:not(.head){margin:0}.planner .head{grid-column:1/-1;margin:0 -21px}.planner .head::before{inset:0;clip-path:none}
+ .foot{grid-template-columns:1fr 1fr}.schools tbody th{width:115.5px}
+ .before{grid-template-columns:1fr}.day{grid-template-columns:77.7px 1fr 210px}.day .chips{grid-column:2/-1;grid-row:2}.day .act{grid-column:3;grid-row:1}
+ .sectors{grid-template-columns:1fr 1fr}
+ .nowgrid,.ski{grid-template-columns:1fr}.whytop{gap:37.8px;grid-template-columns:minmax(0,1fr) 34%}.whyfacts{grid-template-columns:1fr}.passbox{grid-template-columns:1fr}.passside{max-width:651px}
+ .openrow{grid-template-columns:auto 1fr}.rows{grid-column:1/-1}
+}
+@media(max-width:760px){
+ body{padding-bottom:69.3px}
+ header .btn{display:none}header .wrap{height:58.8px}.logo{zoom:.84}
+ .hero{padding:88.2px 0 92.4px;background:linear-gradient(180deg,#07294f26,#07294fb8 42%,#07294fe6),url(photo0.jpg) 34% 40%/cover #0c3d6d}
+ section.block,.cams{padding-top:50.4px}#ski-schools{padding-bottom:46.2px}
+ .planner{grid-template-columns:1fr 1fr;padding:0 16.8px 14.7px;gap:14.7px 12.6px}.planner .head{margin:0 -16.8px;padding:13.7px 16.8px 14.7px}.planner .btn{grid-column:1/-1}
+ .result{margin-top:46.2px}.before>div{padding:14.7px 16.8px}.weekhead{margin-top:18.9px}
+ .why{margin-top:50.4px;padding:0 0 29.4px}.whytop{grid-template-columns:1fr;gap:0;padding:0}.whytop>div{padding:29.4px 4% 31.5px}.whytop>img{order:-1;height:220.5px;object-position:50% 55%}.reasons,.bars{grid-template-columns:1fr;gap:18.9px}.reasons{margin-top:21px}.foot{grid-template-columns:1fr}
+ .day{grid-template-columns:1fr;gap:6px;padding:12.6px 0}.day>*{grid-column:1!important;grid-row:auto!important}.day .act{text-align:left}
+ .staywx ol{grid-auto-flow:row;grid-auto-columns:auto}.staywx li{display:grid;grid-template-columns:37.8px 31.5px 42px 46.2px 46.2px 1fr;align-items:center;gap:6px;text-align:left;padding:3px 10px}.staywx.usual li{grid-template-columns:37.8px 31.5px 46.2px 46.2px 1fr}.staywx svg{margin:0;width:29.4px}.staywx strong{margin:0}.staywx em{text-align:right}
+ .schools thead{display:none}.schools,.schools tbody,.schools tr{display:block}.schools tr{border-bottom:1px solid var(--rule);padding:14.7px 0}.schools :is(th,td),.schools tbody th{display:block;width:auto;border:0;padding:2px 0;white-space:normal!important}.schools td[data-l]::before{content:attr(data-l) ": ";color:var(--mid)}
+ .sectors{grid-template-columns:1fr;gap:0}.sectors details,.sectors details+details{margin:0;border-bottom:1px solid var(--rule);padding:12.6px 0}.sectors summary{padding:4px 0}.sectors summary::after{content:"+";order:3;margin-left:14.7px;color:var(--blue)}.sectors details[open] summary::after{content:"−"}.sectors summary span{margin-left:auto}
+ .boardhead p{width:100%;margin:0}.boardhead label:not(.tick),.boardhead input[type=search]{width:100%}
+ .passes{margin-top:50.4px;padding:35.7px 0}.prices :is(th,td),.prices .total :is(th,td),.prices thead th{padding:7px 9px}.prices thead th{font-size:19.9px}.prices thead span{font-size:16.3px}.prices td{width:33%}.prices .total td b{font-size:26.2px}
+ .now{padding-top:42px}
+ .wx,.sheet,.open{padding:16.8px}
+ .wx{padding-top:0}.wxhead{flex-wrap:wrap;gap:8px 12.6px}#wx-day{margin:0;text-align:left;width:100%;max-width:none}.wxtabs{margin:0 -16.8px}
+ .strip{font-size:16.3px;line-height:1.3;gap:4px}.strip svg{width:27.3px}.strip em{font-size:16.3px}
+ #r-body{grid-template-columns:100.8px 1fr;gap:0 16.8px}.fresh strong{font-size:46.2px}.fresh span{display:block;margin:5px 0 0;line-height:1.35}.more{grid-template-columns:1fr;gap:0}.more dd{margin-bottom:5px}
+ .rows{grid-template-columns:1fr;gap:9px}.rows li.row{grid-template-columns:130.2px 1fr;gap:6px}
+ .count b{font-size:58.8px}
+ .sechead p{width:100%;order:3}.sechead h2{margin-right:auto}
+ .big3{grid-template-columns:1fr;width:92%}
+ .reel li{flex-basis:153.3px}
+ .pin{width:27.3px;height:27.3px;margin:-13.7px;font-size:15.8px;border-width:2px}
+ .vs{display:block;margin-top:18.9px;font-size:16.3px;font-weight:650}.vs select{margin-top:5px}
+ .villages table{margin-top:14.7px}
+ .villages tbody tr,.villages thead tr{display:grid;grid-template-columns:1fr 1fr}
+ .villages tbody tr{border-bottom:1px solid var(--rule)}
+ .villages tbody th{grid-column:1/-1;width:auto;padding:12.6px 0 4px;border:0;font-size:16.3px;color:var(--mid)}
+ .villages tbody td{border:0;padding:8px 10px 12.6px}
+ .villages thead td{display:none}.villages thead th{padding:10px;font-size:25.2px}
+ [data-v]:not(.here):not(.shown){display:none}
+ .off{grid-template-columns:1fr}.off a{min-height:157.5px;box-shadow:inset 0 0 0 210px #07294f59}
+ .stay{padding:50.4px 0;background:linear-gradient(#07294fd9,#07294fe0),url(photo0.jpg) 50% 78%/cover}
+ .bar{position:fixed;inset:auto 0 0;z-index:9;background:#fff;border-top:3px solid var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12.6px;padding:8px 4%;font-size:16.8px;line-height:1.25}
+ .bar .btn{padding:11px 23.1px}
+}
+/* On an upright phone the enlarged map fills the height and can be moved sideways. */
+@media(orientation:portrait) and (max-width:760px){
+ .map.big{width:100vw;height:100dvh;overflow:auto hidden}.map.big .inner{inset:0 auto auto 0;width:calc(100dvh*1.3278);height:100dvh}
+ .map.big .reset,.map.big .mapinfo:not(:empty){position:fixed}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<p class="online" style="margin:0;padding:7px 4%;background:#ffc72c;color:#0c2340;font-size:16px;line-height:1.4;text-align:center"><b>Thesis prototype, not the real ski-france.com website.</b> <span>Sample booking: SF-48213, Müller</span></p>
+<header><div class="wrap">
+ <a class="logo" href="#top">ski-france.com</a>
+ <nav aria-label="Guide"><a class="choosing" href="#why-val-thorens">Why Val Thorens?</a><a href="#weather">Weather</a><a href="#slopes">Slopes</a><a href="#lift-passes">Ski passes</a><a href="#ski-schools">Ski schools</a></nav>
+ <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button></div>
+ <a class="btn quiet choosing" href="https://en.ski-france.com/ski-area-3-vallees/val-thorens/">Places to stay</a><a class="btn quiet mine" href="#your-week">My week</a>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+ <h1>Val Thorens</h1>
+ <p class="tag">Stay at 2,300 m in Les 3 Vallées and ski straight from the village.</p>
+ <p class="facts"><span id="f-temp" hidden></span><span id="f-snow" hidden></span><span id="f-open" hidden></span></p>
+</div></div>
+
+<div class="wrap" id="plan-your-week"><form class="planner" id="planner" aria-labelledby="plan-title" novalidate>
+ <div class="head"><h2 id="plan-title">Plan your week</h2><p>You already have a booking? Here you can plan your week.</p></div>
+ <div class="field"><label for="b-number">Booking number</label><input type="text" id="b-number" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="b-err"></div>
+ <div class="field"><label for="b-surname">Surname</label><input type="text" id="b-surname" maxlength="50" autocomplete="family-name" spellcheck="false" aria-describedby="b-err"></div>
+ <button class="btn" id="go" type="submit">Plan my week</button>
+</form><p class="under err" id="b-err" role="alert" hidden></p><p class="under" id="busy" role="status" hidden>Putting your week together. This can take a few seconds.</p></div>
+
+<section class="now" id="weather"><div class="wrap">
+ <div class="sechead"><h2>Weather and snow</h2><p><a href="https://www.valthorens.com/en/infos-neige/" target="_blank" rel="noopener noreferrer">Official snow report</a></p></div>
+ <div class="nowgrid" id="report">
+  <div class="wx">
+   <div class="wxtabs" role="group" aria-label="Forecast period"><button type="button" data-period="today" aria-pressed="true">Today</button><button type="button" data-period="week" aria-pressed="false">7 days</button></div>
+   <div id="wx-today" hidden>
+    <div class="wxhead"><span id="wx-icon"></span><strong id="wx-temp"></strong><div><b id="wx-sky"></b><span id="wx-wind"></span></div><p id="wx-day"></p></div>
+    <ol class="strip" id="wx-hours" aria-label="Forecast by the hour"></ol>
+   </div>
+   <div id="wx-week" hidden>
+    <ol class="strip" id="wx-days" aria-label="Seven-day forecast"></ol>
+   </div>
+   <div id="wx-msg"><p role="status" id="wx-status">Loading the forecast…</p><button type="button" class="retry" id="retry" hidden>Try again</button></div>
+  </div>
+  <div class="sheet">
+   <div class="sheethead"><h3>Snow report</h3><time id="r-date"></time></div>
+   <p id="r-none" style="margin-top:14px">No snow report available.</p>
+   <div id="r-body" hidden>
+    <button type="button" class="ruler" id="ruler" aria-label="Open the Snowcam"><img src="https://api.skaping.com/BD4ji-ApOta-vCFvB-c0MRE/media/latest/large.jpg" alt="" referrerpolicy="no-referrer"></button>
+    <div class="fresh"><strong id="r-new"></strong></div>
+    <dl class="more" id="r-more"></dl>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="cams" id="webcams"><div class="wrap">
+ <div class="sechead"><h2>Webcams</h2><div class="arrows"><button type="button" id="cam-prev" aria-label="Previous cameras"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13 3 6 10l7 7"/></svg></button><button type="button" id="cam-next" aria-label="More cameras"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m7 3 7 7-7 7"/></svg></button></div></div>
+ <ul class="reel" id="reel" aria-label="Choose which cameras to show"></ul></div>
+ <div class="big3" id="big3"></div>
+</section>
+
+<section class="why choosing" id="why-val-thorens">
+ <div class="whytop">
+  <div>
+   <h2>Why Val Thorens?</h2>
+   <p class="lead">Europe’s highest ski resort has been named the World’s Best Ski Resort eleven times, most recently in November 2026.</p>
+   <div class="reasons">
+    <div><h3>Snow from November to May</h3><p>The village lies at 2,300 m, and almost all slopes are above 2,000 m. Six glaciers rise above the resort. This winter you can ski from 21 November to 2 May.</p></div>
+    <div><h3>Skiing from the door</h3><p>Most places to stay are right by the slopes. In winter, cars stay in the car parks and free shuttles run through the village.</p></div>
+    <div><h3>Slopes for every level</h3><p>Beginners start on four free moving carpets. Good skiers have about 150 km of slopes with Orelle, and about 600 km in Les 3 Vallées.</p></div>
+    <div><h3>The view from Cime Caron</h3><p>A cable car takes you up to 3,200 m. From the top you can see more than 1,000 peaks.</p></div>
+   </div>
+  </div>
+  <img src="photo3.jpg" width="1620" height="1080" alt="Val Thorens below its snow-covered slopes">
+ </div>
+ <div class="wrap">
+ <div class="whyfacts">
+  <div class="snowdays"><h3>High resorts keep their snow</h3><p class="note">Days per winter with at least 30 cm of snow</p>
+  <div class="bars">
+  <div>
+   <h4>Eight low German stations</h4>
+   <p class=""><span>1961–1990</span><i style="--v:0.47"></i><b>52</b></p>
+   <p class="last"><span>2017–2026</span><i style="--v:0.19"></i><b>21</b></p>
+  </div>
+  <div>
+   <h4>Eight high French resorts</h4>
+   <p class=""><span>1981–1990</span><i style="--v:0.98"></i><b>109</b></p>
+   <p class="last"><span>2017–2026</span><i style="--v:1.00"></i><b>111</b></p>
+  </div>
+  </div></div>
+  <div id="usual"><h3>Usual temperatures</h3><p class="note">By day and at night, in the village</p>
+  <ul class="months"><li><b>January</b><strong>−3°</strong><i>−11°</i></li><li><b>February</b><strong>−1°</strong><i>−10°</i></li><li><b>March</b><strong>−1°</strong><i>−9°</i></li><li><b>April</b><strong>3°</strong><i>−5°</i></li></ul></div>
+ </div>
+ <details class="villages" id="villages"><summary>Compare with Les Menuires, Méribel and Courchevel</summary>
+ <label class="vs">Compare Val Thorens with<select id="versus"><option value="lm">Les Menuires</option><option value="me">Méribel</option><option value="co">Courchevel 1850</option></select></label>
+ <table>
+  <thead><tr><td></td><th scope="col" class="here" data-v="vt">Val Thorens</th><th scope="col" data-v="lm">Les Menuires</th><th scope="col" data-v="me">Méribel</th><th scope="col" data-v="co">Courchevel 1850</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">Village height</th><td class="here" data-v="vt">2,300 m</td><td data-v="lm">1,850 m</td><td data-v="me">1,450 m</td><td data-v="co">1,850 m</td></tr>
+   <tr><th scope="row">Local slopes</th><td class="here" data-v="vt">140 km</td><td data-v="lm">More than 120 km</td><td data-v="me">120 km</td><td data-v="co">92 slopes</td></tr>
+   <tr><th scope="row">First days on skis</th><td class="here" data-v="vt">Beginner area, four free lifts</td><td data-v="lm">Two beginner areas, five free lifts</td><td data-v="me">A beginner slope closed to snowboards</td><td data-v="co">Easy forest slopes</td></tr>
+   <tr><th scope="row">Childcare</th><td class="here" data-v="vt">From 18 months, ski kindergarten from 3 years</td><td data-v="lm">From 3 months</td><td data-v="me">Nursery and ski kindergarten</td><td data-v="co">Nursery and ski kindergarten</td></tr>
+   <tr><th scope="row">Atmosphere</th><td class="here" data-v="vt">High up, lively in the evening</td><td data-v="lm">Sunny family village</td><td data-v="me">Wooden chalets among pine trees</td><td data-v="co">Exclusive and expensive</td></tr>
+   <tr><th scope="row">Places to stay</th><td class="here" data-v="vt"><a href="https://en.ski-france.com/ski-area-3-vallees/val-thorens/">See all 390</a></td><td data-v="lm"><a href="https://en.ski-france.com/ski-area-3-vallees/les-menuires/">See all 815</a></td><td data-v="me"><a href="https://en.ski-france.com/ski-area-3-vallees/meribel/">See all 121</a></td><td data-v="co"><a href="https://en.ski-france.com/ski-area-3-vallees/courchevel-1850/">See all 19</a></td></tr>
+  </tbody>
+ </table>
+ </details>
+</div></section>
+
+<section class="result mine" id="your-week"><div class="wrap">
+ <div class="sechead"><h2 id="week-title">Your week</h2><button type="button" class="btn" id="pdf">Download as PDF</button></div>
+ <p class="booking"><span id="p-booking"></span><button type="button" class="link" id="forget">Use another booking</button></p>
+ <p class="err" id="pdf-err" role="alert" hidden></p>
+ <p class="lead" id="p-stop" hidden></p>
+ <div id="p-plan">
+  <div class="before">
+   <div class="check" id="p-check"></div>
+   <div class="staywx"><h3>Weather for your stay</h3><ol id="p-wx"></ol><p class="note" id="p-wxnote"></p></div>
+  </div>
+  <div class="weekhead"><p class="lead" id="p-intro"></p><button type="button" class="link" id="tips" aria-expanded="false">Show tips</button></div>
+  <p class="news" id="p-news" hidden></p>
+  <ol class="days" id="p-days"></ol>
+  <ul class="early" id="p-book"></ul>
+  <p class="note" id="p-note" style="margin-top:12px"></p>
+ </div>
+</div></section>
+
+<section class="block" id="slopes"><div class="wrap">
+ <div class="sechead"><h2>Ski the area</h2></div>
+ <div class="open" id="open" hidden>
+  <div class="openrow">
+   <p class="count"><b id="o-n"></b><span id="o-of"></span></p><div><h3 id="o-title"></h3><p class="lifts" id="o-lifts"></p></div>
+   <ul class="rows" id="o-rows"></ul>
+  </div>
+  <details class="board" id="all-slopes"><summary>Show every slope</summary>
+   <div class="boardhead"><p id="a-when"></p><label class="tick"><input type="checkbox" id="a-open"> <span>Open only</span></label><label><span class="lab">Find a slope</span><input type="search" id="a-find" autocomplete="off"></label></div>
+   <p class="news" id="a-news" hidden></p>
+   <div class="sectors" id="sectors"></div>
+   <p id="a-none" hidden style="margin-top:18px">No slope matches.</p>
+  </details>
+ </div>
+ <div class="ski">
+  <div>
+   <div class="views" role="group" aria-label="Map"><button type="button" class="tab" data-view="picks" aria-pressed="true">Piste map</button><button type="button" class="tab" data-view="live" aria-pressed="false">Live map</button></div>
+   <div class="map" id="map"><div class="inner" id="inner"><img src="piste-map.jpg" width="2406" height="1812" alt="Piste map of Val Thorens and Orelle"></div><p class="mapinfo" id="mapinfo" hidden></p><button type="button" class="reset" id="reset" hidden>Show whole map</button><button type="button" class="reset enlarge" id="enlarge" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg><span>Enlarge</span></button></div>
+  </div>
+  <div>
+   <h3>Nine runs to try</h3>
+   <ul class="runs" id="runs"></ul>
+   <p class="note" style="margin-top:12px"><span>Green is easy, blue average, red difficult, black very difficult.</span></p>
+  </div>
+ </div>
+</div></section>
+
+<section class="block" id="activities"><div class="wrap">
+ <div class="sechead"><h2>Things to do without skis</h2><p><a href="https://www.valthorens.com/en/decouvrir/hiver/" target="_blank" rel="noopener noreferrer">All winter activities</a></p></div>
+ <div class="off">
+  <a class="a1" href="https://www.valthorens.com/en/activites/explor-games/" target="_blank" rel="noopener noreferrer"><h3>Explor Games</h3><p>Solve puzzles with a tablet at the top of Cime Caron.</p></a>
+  <a class="a2" href="https://www.valthorens.com/en/activites/luge-cosmojet/" target="_blank" rel="noopener noreferrer"><h3>Cosmojet sledge run</h3><p>A marked run of more than five kilometres.</p></a>
+  <a class="a3" href="https://www.valthorens.com/en/activites/le-board-val-thorens-centre-sportif/" target="_blank" rel="noopener noreferrer"><h3>The Board</h3><p>Indoor pool and sports spaces in the village.</p></a>
+ </div>
+</div></section>
+
+<section class="passes" id="lift-passes"><div class="wrap">
+ <div class="sechead"><h2>Ski passes</h2><p>Free to cancel or change before arrival. No deposit.</p></div>
+ <div class="passbox">
+  <table class="prices" aria-label="Prices for six days">
+   <thead><tr><th scope="col">Six days</th><th scope="col">Val Thorens–Orelle<span>About 150 km of slopes</span></th><th scope="col">Les 3 Vallées<span id="cover-full"></span></th></tr></thead>
+   <tbody id="price-rows"></tbody>
+  </table>
+  <div class="passside">
+   <div class="party choosing">
+    <div><span class="lab" id="l-a">Adults 18–74</span><div class="step" role="group" aria-labelledby="l-a"><button type="button" data-step="adults,-1" aria-label="One adult fewer">−</button><output id="adults"></output><button type="button" data-step="adults,1" aria-label="One adult more">+</button></div></div>
+    <div><span class="lab" id="l-c">Children 5–17</span><div class="step" role="group" aria-labelledby="l-c"><button type="button" data-step="kids,-1" aria-label="One child fewer">−</button><output id="kids"></output><button type="button" data-step="kids,1" aria-label="One child more">+</button></div></div>
+   </div>
+   <p id="why" aria-live="polite"></p>
+   <a class="btn" id="buy" href="https://en.ski-france.com/ski-area-3-vallees/val-thorens/#content-skipass">Choose your ski pass</a>
+  </div>
+ </div>
+ <p class="note">Prices for the week of 26 December, with our discount of €10 per person or €20 to €50 per family. A family pass covers up to 2 adults and their children aged 5–17.</p>
+</div></section>
+
+<section class="block" id="ski-schools"><div class="wrap">
+ <div class="sechead"><h2>Ski schools</h2><p><a href="https://www.valthorens.com/en/ski/ecoles/" target="_blank" rel="noopener noreferrer">All ski schools</a></p></div>
+ <table class="schools">
+  <thead><tr><th scope="col">School</th><th scope="col">Children</th><th scope="col">Group size</th><th scope="col">Languages</th></tr></thead>
+  <tbody>
+  <tr><th scope="row"><a translate="no" href="https://www.valthorens.com/en/commerce-service/ecole-du-ski-francais-esf/" target="_blank" rel="noopener noreferrer">ESF</a></th><td data-l="Children">From 3 years, group lessons from 5</td><td data-l="Group size">Ask the school</td><td data-l="Languages">English, French</td></tr>
+  <tr><th scope="row"><a translate="no" href="https://www.valthorens.com/en/commerce-service/ecole-de-ski-et-snowboard-audacius/" target="_blank" rel="noopener noreferrer">Audacius</a></th><td data-l="Children">From 3 years</td><td data-l="Group size">Up to 6 for the youngest</td><td data-l="Languages">More than 15</td></tr>
+  <tr><th scope="row"><a translate="no" href="https://www.valthorens.com/en/commerce-service/oxyski-ecole-de-ski-et-snowboard/" target="_blank" rel="noopener noreferrer">Oxyski</a></th><td data-l="Children">From 5 years</td><td data-l="Group size">Up to 8, beginners 6</td><td data-l="Languages">English, German, French, Dutch and more</td></tr>
+  <tr><th scope="row"><a translate="no" href="https://www.valthorens.com/en/commerce-service/ski-cool-ecole-internationale-de-ski-et-snowboard/" target="_blank" rel="noopener noreferrer">Ski Cool</a></th><td data-l="Children">From 3 years, group lessons from 5</td><td data-l="Group size">Up to 8</td><td data-l="Languages">English, German, French, Spanish and more</td></tr>
+  </tbody>
+ </table>
+</div></section>
+
+<section class="stay choosing" id="stay-in-val-thorens"><div class="wrap">
+ <h2>Stay in Val Thorens</h2>
+ <p>Compare the bedrooms, the walk to the slopes and what the price includes.</p>
+ <a class="btn" href="https://en.ski-france.com/ski-area-3-vallees/val-thorens/">See places to stay</a>
+ <div class="others"><h3>Other recommendations from us</h3><ul><li><a href="https://en.ski-france.com/ski-area-3-vallees/les-menuires/">Les Menuires</a></li><li><a href="https://en.ski-france.com/ski-area-3-vallees/meribel/">Méribel</a></li><li><a href="https://en.ski-france.com/ski-area-3-vallees/courchevel-1850/">Courchevel 1850</a></li><li><a href="https://en.ski-france.com/ski-area-3-vallees/">All Three Valleys resorts</a></li></ul></div>
+</div></section>
+</main>
+
+<footer id="contact"><div class="wrap">
+ <div class="foot">
+  <div class="about"><h3>ski-france.com · Val Thorens</h3><p>Accommodation, weather, slopes and resort information for planning a high-altitude ski holiday.</p>
+   <p class="social"><a href="https://www.instagram.com/skifrancecom/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>Instagram</a><a href="https://www.facebook.com/skifrancecom/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.6 22v-8.200h2.900l.5-3.500h-3.400V8.100c0-1 .4-1.800 1.900-1.800H17V3.200C16.700 3.100 15.700 3 14.700 3 11.900 3 10 4.700 10 7.700v2.600H7v3.500h3V22z"/></svg>Facebook</a></p></div>
+  <div><h3>Mountain</h3><ul><li><a href="#weather">Weather and snow</a></li><li><a href="#webcams">Webcams</a></li><li><a href="#slopes">Piste map and runs</a></li><li><a href="#all-slopes">Every slope</a></li></ul></div>
+  <div><h3>Plan</h3><ul><li><a href="#plan-your-week">Plan your week</a></li><li><a href="#activities">Things to do</a></li><li><a href="#lift-passes">Ski passes</a></li><li><a href="#ski-schools">Ski schools</a></li><li class="choosing"><a href="#why-val-thorens">Why Val Thorens?</a></li><li class="choosing"><a href="#stay-in-val-thorens">Accommodation</a></li></ul></div>
+  <div><h3>From the resort</h3><ul><li><a href="https://www.valthorens.com/en/meteo/" target="_blank" rel="noopener noreferrer">Resort weather</a></li><li><a href="https://www.valthorens.com/en/infos-neige/" target="_blank" rel="noopener noreferrer">Snow report</a></li><li><a href="https://www.les3vallees.com/en/live/lifts-and-trails-opening/val-thorens" target="_blank" rel="noopener noreferrer">Live openings</a></li><li><a href="https://www.valthorens.com/en/webcams/" target="_blank" rel="noopener noreferrer">All webcams</a></li></ul></div>
+ </div>
+ <div class="legal"><p>Thesis prototype, version 8. This is not the live ski-france.com website.</p>
+ <details style="margin-top:8px"><summary>Sources and photo credits</summary><ul>
+  <li>Forecast and usual temperatures: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>, for 2,300 m. Usual values are medians of the weekly averages in winters 2016/17 to 2025/26.</li>
+  <li>Snow report, slopes and lifts: <a href="https://www.valthorens.com/en/infos-neige/" target="_blank" rel="noopener noreferrer">Val Thorens snow report</a>, stored on the date shown. It does not update by itself. New snow: read from the ruler on the resort’s Snowcam.</li>
+  <li>Ski schools: <a href="https://www.valthorens.com/en/ski/ecoles/" target="_blank" rel="noopener noreferrer">Val Thorens website</a>, 22 December 2026.</li>
+  <li>Season dates: <a href="https://www.valthorens.com/en/ski/ouverture/" target="_blank" rel="noopener noreferrer">Val Thorens season page</a>, checked 22 December 2026.</li>
+  <li>Webcams: <a href="https://www.valthorens.com/en/webcams/" target="_blank" rel="noopener noreferrer">Val Thorens webcams</a>. Live map: <a href="https://m.itinemap.com/fr/les-3-vallees?zone=86" target="_blank" rel="noopener noreferrer">Les 3 Vallées</a>.</li>
+  <li>Snow days: own calculation for this thesis with data from Deutscher Wetterdienst and Météo-France. German stations: 1961–1990 and 2017–2026. French resorts: 1981–1990 and 2017–2026.</li>
+  <li>Height, slopes and season: <a href="https://ski.valthorens.com/en/val-thorens/" target="_blank" rel="noopener noreferrer">Val Thorens ski site</a>. Places by the slopes: <a href="https://www.les3vallees.com/en/guide/ski-in-ski-out-accommodation" target="_blank" rel="noopener noreferrer">Les 3 Vallées</a>.</li>
+  <li>Pass prices, discounts and village facts: ski-france.com, 22 December 2026.</li>
+  <li>Cime Caron photo: <a href="https://commons.wikimedia.org/wiki/File:Cime_de_Caron_depuis_Sommet_de_Rosa%C3%ABl_en_hiver_(f%C3%A9vrier_2024).JPG" target="_blank" rel="noopener noreferrer">Florian Pépellin</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, resized.</li>
+ </ul></details>
+ </div>
+</div></footer>
+<div class="bar"><span id="bar-text"></span><a class="btn choosing" href="https://en.ski-france.com/ski-area-3-vallees/val-thorens/">See stays</a><a class="btn mine" href="#your-week">My week</a></div>
+
+<script>
+// English is written in the page. German comes from de.json, which the server puts here.
+const DE={"Thesis prototype, not the real ski-france.com website.":"Prototyp einer Bachelorarbeit, nicht die echte Website ski-france.com.","Sample booking: SF-48213, Müller":"Beispielbuchung: SF-48213, Müller",
+ "Guide": "Reiseführer",
+ "Weather": "Wetter",
+ "Webcams": "Webcams",
+ "Slopes": "Pisten",
+ "Ski schools": "Skischulen",
+ "Things to do": "Aktivitäten",
+ "Ski passes": "Skipässe",
+ "Language": "Sprache",
+ "Places to stay": "Unterkünfte",
+ "My week": "Meine Woche",
+ "Stay at 2,300 m in Les 3 Vallées and ski straight from the village.": "Wohnen auf 2.300 m in Les 3 Vallées und direkt vom Ort auf die Piste.",
+ "Plan your week": "Woche planen",
+ "You already have a booking? Here you can plan your week.": "Sie haben schon gebucht? Hier können Sie Ihre Woche planen.",
+ "Booking number": "Buchungsnummer",
+ "Surname": "Nachname",
+ "Plan my week": "Woche planen",
+ "Putting your week together. This can take a few seconds.": "Ihre Woche wird zusammengestellt. Das kann ein paar Sekunden dauern.",
+ "Weather and snow": "Wetter und Schnee",
+ "Official snow report": "Offizieller Schneebericht",
+ "Forecast period": "Zeitraum der Vorhersage",
+ "Today": "Heute",
+ "7 days": "7 Tage",
+ "Seven-day forecast": "Vorhersage für sieben Tage",
+ "Loading the forecast…": "Die Vorhersage wird geladen …",
+ "Try again": "Noch einmal versuchen",
+ "Snow report": "Schneebericht",
+ "No snow report available.": "Kein Schneebericht verfügbar.",
+ "Open the Snowcam": "Snowcam öffnen",
+ "Previous cameras": "Vorherige Kameras",
+ "More cameras": "Weitere Kameras",
+ "Choose which cameras to show": "Kameras auswählen",
+ "Your week": "Ihre Woche",
+ "Download as PDF": "Als PDF herunterladen",
+ "Use another booking": "Andere Buchung eingeben",
+ "Weather for your stay": "Wetter für Ihren Aufenthalt",
+ "Ski the area": "Das Skigebiet",
+ "Show every slope": "Alle Pisten zeigen",
+ "Open only": "Nur offene",
+ "Find a slope": "Piste suchen",
+ "No slope matches.": "Keine Piste gefunden.",
+ "Nine runs to try": "Neun Pisten zum Ausprobieren",
+ "Map": "Karte",
+ "Piste map": "Pistenplan",
+ "Live map": "Live-Karte",
+ "Piste map of Val Thorens and Orelle": "Pistenplan von Val Thorens und Orelle",
+ "Show whole map": "Ganze Karte zeigen",
+ "All": "Alle",
+ "Green": "Grün",
+ "Blue": "Blau",
+ "Red": "Rot",
+ "Black": "Schwarz",
+ "Green is easy, blue average, red difficult, black very difficult.": "Grün ist leicht, Blau mittel, Rot schwierig, Schwarz sehr schwierig.",
+ "All ski schools": "Alle Skischulen",
+ "School": "Skischule",
+ "Children": "Kinder",
+ "Group size": "Gruppengröße",
+ "Languages": "Sprachen",
+ "Book": "Buchen",
+ "From 3 years, group lessons from 5": "Ab 3 Jahren, Gruppenkurse ab 5",
+ "Ask the school": "Bei der Skischule erfragen",
+ "English, French": "Englisch, Französisch",
+ "More than 15": "Mehr als 15",
+ "English, German, French, Dutch and more": "Englisch, Deutsch, Französisch, Niederländisch und mehr",
+ "English, German, French, Spanish and more": "Englisch, Deutsch, Französisch, Spanisch und mehr",
+ "Val Thorens below its snow-covered slopes": "Val Thorens unterhalb der verschneiten Pisten",
+ "ski school": "Skischule",
+ "Compare Val Thorens with": "Val Thorens vergleichen mit",
+ "Village height": "Höhe des Orts",
+ "2,300 m": "2.300 m",
+ "1,850 m": "1.850 m",
+ "1,450 m": "1.450 m",
+ "Local slopes": "Pisten vor Ort",
+ "More than 120 km": "Mehr als 120 km",
+ "First days on skis": "Die ersten Tage auf Ski",
+ "Two beginner areas, five free lifts": "Zwei Anfängerbereiche, fünf kostenlose Lifte",
+ "A beginner slope closed to snowboards": "Eine Anfängerpiste ohne Snowboards",
+ "Childcare": "Kinderbetreuung",
+ "From 18 months, ski kindergarten from 3 years": "Ab 18 Monaten, Skikindergarten ab 3 Jahren",
+ "From 3 months": "Ab 3 Monaten",
+ "Atmosphere": "Atmosphäre",
+ "Wooden chalets among pine trees": "Holzchalets zwischen Nadelbäumen",
+ "Exclusive and expensive": "Exklusiv und teuer",
+ "See all 390": "Alle 390 ansehen",
+ "See all 815": "Alle 815 ansehen",
+ "See all 121": "Alle 121 ansehen",
+ "See all 19": "Alle 19 ansehen",
+ "Things to do without skis": "Aktivitäten ohne Ski",
+ "All winter activities": "Alle Winteraktivitäten",
+ "Cosmojet sledge run": "Rodelbahn Cosmojet",
+ "Free to cancel or change before arrival.": "Vor der Anreise kostenlos stornieren oder ändern.",
+ "No deposit.": "Keine Anzahlung.",
+ "Prices for six days": "Preise für sechs Tage",
+ "Six days": "Sechs Tage",
+ "About 150 km of slopes": "Rund 150 km Pisten",
+ "Adults 18–74": "Erwachsene 18–74",
+ "One adult fewer": "Ein Erwachsener weniger",
+ "One adult more": "Ein Erwachsener mehr",
+ "Children 5–17": "Kinder 5–17",
+ "One child fewer": "Ein Kind weniger",
+ "One child more": "Ein Kind mehr",
+ "Choose your ski pass": "Skipass auswählen",
+ "Stay in Val Thorens": "Wohnen in Val Thorens",
+ "Other recommendations from us": "Weitere Empfehlungen von uns",
+ "All Three Valleys resorts": "Alle Orte in Les 3 Vallées",
+ "Accommodation, weather, slopes and resort information for planning a high-altitude ski holiday.": "Unterkünfte, Wetter, Pisten und Informationen für einen Skiurlaub in großer Höhe.",
+ "Mountain": "Berg",
+ "Piste map and runs": "Pistenplan und Pisten",
+ "Every slope": "Alle Pisten",
+ "Plan": "Planen",
+ "Accommodation": "Unterkünfte",
+ "From the resort": "Vom Skiort",
+ "Resort weather": "Wetter des Skiorts",
+ "Live openings": "Lifte und Pisten live",
+ "All webcams": "Alle Webcams",
+ "Sources and photo credits": "Quellen und Bildnachweise",
+ "Forecast and usual temperatures:": "Vorhersage und übliche Temperaturen:",
+ ", for 2,300 m. Usual values are medians of the weekly averages in winters 2016/17 to 2025/26.": ", für 2.300 m. Übliche Werte sind Mediane der Winter 2016/17 bis 2025/26.",
+ "Snow report, slopes and lifts:": "Schneebericht, Pisten und Lifte:",
+ "Val Thorens snow report": "Schneebericht Val Thorens",
+ ", stored on the date shown. It does not update by itself. New snow: read from the ruler on the resort’s Snowcam.": ", gespeichert am angezeigten Tag. Er aktualisiert sich nicht von selbst. Neuschnee: abgelesen an der Messlatte der Snowcam.",
+ "Ski schools:": "Skischulen:",
+ "Val Thorens website": "Website von Val Thorens",
+ ", 22 December 2026.": ", 22. Dezember 2026.",
+ "Season dates:": "Saisonzeiten:",
+ "Val Thorens season page": "Saisonseite von Val Thorens",
+ ", checked 22 December 2026.": ", geprüft am 22. Dezember 2026.",
+ "Webcams:": "Webcams:",
+ "Val Thorens webcams": "Webcams von Val Thorens",
+ ". Live map:": ". Live-Karte:",
+ "Pass prices, discounts and village facts: ski-france.com, 22 December 2026.": "Skipasspreise, Rabatte und Angaben zu den Orten: ski-france.com, 22. Dezember 2026.",
+ "Cime Caron photo:": "Foto der Cime Caron:",
+ ", resized.": ", verkleinert.",
+ "See stays": "Unterkünfte",
+ "Adult, 18–74": "Erwachsene, 18–74",
+ "Child, 5–17": "Kind, 5–17",
+ "Family of {n}": "Familie mit {n} Personen",
+ "{n} adult": "{n} Erwachsener",
+ "{n} adults": "{n} Erwachsene",
+ "{n} child": "{n} Kind",
+ "{n} children": "{n} Kinder",
+ "{n} guest": "{n} Gast",
+ "{n} guests": "{n} Gäste",
+ "{n} single pass": "{n} Einzelpass",
+ "{n} single passes": "{n} Einzelpässe",
+ "About 600 km of slopes": "Rund 600 km Pisten",
+ "The full area closes on 18 April": "Das ganze Gebiet schließt am 18. April",
+ "390 places to stay": "390 Unterkünfte",
+ "No booking matches this number and surname.": "Zu dieser Nummer und diesem Nachnamen gibt es keine Buchung.",
+ "Too many tries. Please wait ten minutes.": "Zu viele Versuche. Bitte warten Sie zehn Minuten.",
+ "The booking system is not answering. Please try again in a few minutes.": "Das Buchungssystem antwortet nicht. Bitte versuchen Sie es in ein paar Minuten noch einmal.",
+ "The plan could not be loaded. Please try again.": "Der Plan konnte nicht geladen werden. Bitte versuchen Sie es noch einmal.",
+ "Enter your booking number and surname.": "Geben Sie Buchungsnummer und Nachnamen ein.",
+ "Your stay is in {x}. This guide only covers Val Thorens.": "Ihre Unterkunft ist in {x}. Diese Seite behandelt nur Val Thorens.",
+ "This booking is cancelled, so there is no plan.": "Diese Buchung ist storniert. Deshalb gibt es keinen Plan.",
+ "This stay is over.": "Dieser Aufenthalt ist vorbei.",
+ "Order by": "Bestellen bis",
+ "Was due": "Frist war",
+ "Compare ski passes": "Skipässe vergleichen",
+ "{x} closed, so your plan has changed.": "Geschlossen: {x}. Ihr Plan wurde deshalb geändert.",
+ "Written by AI from your booking and the slope list.": "Von einer KI aus Ihrer Buchung und der Pistenliste geschrieben.",
+ "Check the open slopes before you leave.": "Prüfen Sie vor dem Start, welche Pisten offen sind.",
+ "Openings can change before your trip.": "Bis zu Ihrer Reise können sich die Öffnungen ändern.",
+ "The PDF could not be made. Please try again.": "Das PDF konnte nicht erstellt werden. Bitte versuchen Sie es noch einmal.",
+ "Your week, {x}": "Ihre Woche, {x}",
+ "{n} days": "{n} Tage",
+ "Booked": "Gebucht",
+ "{x} webcam": "Webcam {x}",
+ "Loading the live map. This can take 15 seconds.": "Die Live-Karte wird geladen. Das kann 15 Sekunden dauern.",
+ "Live slope map of Les 3 Vallées": "Live-Pistenkarte von Les 3 Vallées",
+ "slopes open today": "Pisten heute offen",
+ "slopes open on {x}": "Pisten offen am {x}",
+ "Snow depth": "Schneehöhe",
+ "Snow": "Schnee",
+ "{n} of 5": "{n} von 5",
+ "{a} of {b} lifts open": "{a} von {b} Liften offen",
+ "{a} of {b}": "{a} von {b}",
+ "{a} of {b} open": "{a} von {b} offen",
+ "new snow": "Neuschnee",
+ "snow on top": "Schnee am Berg",
+ "Open": "Offen",
+ "Partly open": "Teils offen",
+ "Closed": "Geschlossen",
+ "Opens later": "Öffnet später",
+ "Not known": "Unbekannt",
+ "Report of {x}, updated on {y} at {z}": "Bericht vom {x}, aktualisiert am {y} um {z}",
+ "Report of {x}": "Bericht vom {x}",
+ "Now open": "Jetzt offen",
+ "Now closed": "Jetzt geschlossen",
+ "Sunny": "Sonnig",
+ "Clear night": "Klare Nacht",
+ "Partly sunny": "Teils sonnig",
+ "Partly cloudy": "Teils bewölkt",
+ "Overcast": "Bedeckt",
+ "Fog": "Nebel",
+ "Thunderstorms": "Gewitter",
+ "Rain or drizzle": "Regen oder Niesel",
+ "Forecast": "Vorhersage",
+ "Wind {n} km/h": "Wind {n} km/h",
+ "in the village now": "jetzt im Ort",
+ "Forecast by the hour": "Vorhersage pro Stunde",
+ "New snow": "Neuschnee",
+ "About {n} cm of new snow.": "Etwa {n} cm Neuschnee.",
+ "Less than 1 cm of new snow.": "Weniger als 1 cm Neuschnee.",
+ "No new snow.": "Kein Neuschnee.",
+ "The forecast is not available right now.": "Die Vorhersage ist im Moment nicht verfügbar.",
+ "The forecast is not available right now.": "Starten Sie die Seite mit Launch.cmd, um Vorhersage und Schneebericht zu sehen.",
+ "Cime Caron": "Cime Caron",
+ "Village centre": "Ortsmitte",
+ "La Bee": "La Bee",
+ "3 Vallées": "3 Vallées",
+ "Funitel Thorens": "Funitel Thorens",
+ "Boismint": "Boismint",
+ "Boismint area": "Gebiet Boismint",
+ "Lac Blanc": "Lac Blanc",
+ "Prosneige": "Prosneige",
+ "Ski school": "Skischule",
+ "La Maison": "La Maison",
+ "Snowcam": "Snowcam",
+ "Plan Bouchet": "Plan Bouchet",
+ "Orelle": "Orelle",
+ "Pointe du Bouchet": "Pointe du Bouchet",
+ "Beginner area": "Anfängerbereich",
+ "Beside the village, next to the free lifts.": "Direkt am Ort, neben den kostenlosen Liften.",
+ "Flocon and Combe de Thorens": "Flocon und Combe de Thorens",
+ "Green slopes back towards the village.": "Grüne Pisten zurück in den Ort.",
+ "2 Combes": "2 Combes",
+ "A longer green from the top of the Cascades chairlift.": "Längere grüne Piste ab der Bergstation des Sessellifts Cascades.",
+ "Blanchot and Tétras": "Blanchot und Tétras",
+ "Sunny blues, almost 1,000 m of descent when linked. Boismint chairlift, best in the morning.": "Sonnige blaue Pisten, zusammen fast 1.000 Höhenmeter. Sessellift Boismint, am schönsten am Vormittag.",
+ "Christine": "Christine",
+ "A long, scenic red of about 700 m descent. Péclet lift, best on rested legs.": "Lange rote Piste mit Aussicht und rund 700 Höhenmetern. Lift Péclet, am besten mit frischen Beinen.",
+ "Mauriennaise": "Mauriennaise",
+ "A long red down into Orelle with a wide valley view. Grand Fond lift. Leave time for the lifts back.": "Lange rote Piste hinunter nach Orelle mit weitem Blick ins Tal. Lift Grand Fond. Planen Sie Zeit für die Rückfahrt ein.",
+ "Boismint and Plan de l’Eau": "Boismint und Plan de l’Eau",
+ "Two linked reds, open at the top, with a long way down. Boismint area.": "Zwei verbundene rote Pisten, oben offen, mit langer Abfahrt. Gebiet Boismint.",
+ "Goitschel": "Goitschel",
+ "A steep black below Col de la Chambre. Go in good visibility.": "Steile schwarze Piste unterhalb des Col de la Chambre. Nur bei guter Sicht.",
+ "Combe de Caron": "Combe de Caron",
+ "The best-known black, from the Cime Caron cable car. Advanced skiers only.": "Die bekannteste schwarze Piste, ab der Seilbahn Cime Caron. Nur für sehr gute Skifahrer.",
+ "Thesis prototype. Dashed boxes stand for what the real page already shows.": "Prototyp einer Bachelorarbeit. Gestrichelte Felder stehen für Inhalte, die es auf der echten Seite schon gibt.",
+ "Example apartment in Val Thorens": "Beispielwohnung in Val Thorens",
+ "Apartment photos": "Fotos der Wohnung",
+ "Already on ski-france.com": "Gibt es schon auf ski-france.com",
+ "Val Thorens this week": "Val Thorens diese Woche",
+ "Village": "Im Ort",
+ "Upper mountain": "Am Berg",
+ "See the webcams": "Webcams ansehen",
+ "See which slopes are open": "Offene Pisten ansehen",
+ "Travelling later? See the usual temperatures": "Sie reisen später? Übliche Temperaturen ansehen",
+ "Your ski pass costs less with us": "Ihr Skipass kostet bei uns weniger",
+ "€10 off each adult or child pass": "10 € Rabatt pro Erwachsenem oder Kind",
+ "€20 to €50 off a family pass": "20 bis 50 € Rabatt auf einen Familienpass",
+ "Free to cancel or change before arrival": "Vor der Anreise kostenlos stornieren oder ändern",
+ "No deposit, you pay with the rest of your booking": "Keine Anzahlung, Sie zahlen mit dem Rest der Buchung",
+ "Open-Meteo forecast for 2,300 m": "Vorhersage von Open-Meteo für 2.300 m",
+ "Snow depth from the official resort report, not live. Six-day pass offer checked on 22 December 2026.": "Schneehöhe aus dem offiziellen Bericht des Skiorts, nicht live. Angebot für Sechs-Tage-Pässe, geprüft am 22. Dezember 2026.",
+ "Rooms, beds and equipment": "Zimmer, Betten und Ausstattung",
+ "Prices and booking": "Preise und Buchung",
+ "Extras, check-in and address": "Extras, Check-in und Adresse",
+ "days": "Tage",
+ "Measured on {x}": "Gemessen am {x}",
+ "today": "heute",
+ "yesterday": "gestern",
+ "{n} days ago": "vor {n} Tagen",
+ "Why Val Thorens?": "Warum Val Thorens?",
+ "Compare with Les Menuires, Méribel and Courchevel": "Mit Les Menuires, Méribel und Courchevel vergleichen",
+ "92 slopes": "92 Pisten",
+ "Easy forest slopes": "Leichte Waldpisten",
+ "Nursery and ski kindergarten": "Kinderkrippe und Skikindergarten",
+ "High up, lively in the evening": "Hoch gelegen, abends lebhaft",
+ "Sunny family village": "Sonniger Familienort",
+ "Show tips": "Tipps anzeigen",
+ "Hide tips": "Tipps ausblenden",
+ "From 3 years": "Ab 3 Jahren",
+ "From 5 years": "Ab 5 Jahren",
+ "Up to 6 for the youngest": "Bis 6 bei den Jüngsten",
+ "Up to 8, beginners 6": "Bis 8, Anfänger bis 6",
+ "Up to 8": "Bis 8",
+ "Solve puzzles with a tablet at the top of Cime Caron.": "Mit dem Tablet Rätsel lösen, oben auf der Cime Caron.",
+ "A marked run of more than five kilometres.": "Eine markierte Strecke von über fünf Kilometern.",
+ "Indoor pool and sports spaces in the village.": "Hallenbad und Sportflächen im Ort.",
+ "Free to cancel or change before arrival. No deposit.": "Vor der Anreise kostenlos stornieren oder ändern. Keine Kaution.",
+ "Prices for the week of 26 December, with our discount of €10 per person or €20 to €50 per family. A family pass covers up to 2 adults and their children aged 5–17.": "Preise für die Woche ab 26. Dezember, mit unserem Rabatt von 10 € pro Person oder 20 bis 50 € pro Familie. Ein Familienpass gilt für bis zu 2 Erwachsene und ihre Kinder von 5 bis 17 Jahren.",
+ "Compare the bedrooms, the walk to the slopes and what the price includes.": "Vergleichen Sie die Schlafzimmer, den Weg zur Piste und was der Preis enthält.",
+ "See places to stay": "Unterkünfte ansehen",
+ "Snow days: own calculation for this thesis with data from Deutscher Wetterdienst and Météo-France. German stations: 1961–1990 and 2017–2026. French resorts: 1981–1990 and 2017–2026.": "Schneetage: eigene Berechnung für diese Bachelorarbeit mit Daten des Deutschen Wetterdienstes und von Météo-France. Deutsche Stationen: 1961–1990 und 2017–2026. Französische Skiorte: 1981–1990 und 2017–2026.",
+ "Height, slopes and season:": "Höhe, Pisten und Saison:",
+ "Val Thorens ski site": "Ski-Website von Val Thorens",
+ ". Places by the slopes:": ". Unterkünfte an der Piste:",
+ "The local pass is enough for Val Thorens and Orelle. For {x} more, you can also ski in Les Menuires, Méribel and Courchevel.": "Für Val Thorens und Orelle reicht der lokale Pass. Für {x} mehr fahren Sie auch in Les Menuires, Méribel und Courchevel.",
+ "Days without a symbol show usual values.": "Tage ohne Symbol zeigen übliche Werte.",
+ "Usual values, with snow on about {n} of {m} days. The forecast starts on {x}.": "Übliche Werte, mit Schnee an etwa {n} von {m} Tagen. Die Vorhersage beginnt am {x}.",
+ "new snow on {x}": "Neuschnee am {x}",
+ "last snowfall": "letzter Schneefall",
+ "Avalanche risk": "Lawinengefahr",
+ "{n} cm of new snow in the next 12 hours": "{n} cm Neuschnee in den nächsten 12 Stunden",
+ "Hardly any new snow in the next 12 hours": "Kaum Neuschnee in den nächsten 12 Stunden",
+ "{a} cm village, {b} cm top": "{a} cm im Ort, {b} cm oben",
+ "Europe’s highest ski resort has been named the World’s Best Ski Resort eleven times, most recently in November 2026.": "Der höchstgelegene Skiort Europas wurde elfmal als „World’s Best Ski Resort“ ausgezeichnet, zuletzt im November 2026.",
+ "Snow from November to May": "Schnee von November bis Mai",
+ "The village lies at 2,300 m, and almost all slopes are above 2,000 m. Six glaciers rise above the resort. This winter you can ski from 21 November to 2 May.": "Der Ort liegt auf 2.300 m, fast alle Pisten liegen über 2.000 m. Über dem Ort ragen sechs Gletscher auf. In diesem Winter können Sie vom 21. November bis 2. Mai Ski fahren.",
+ "Skiing from the door": "Mit Ski bis vor die Tür",
+ "Most places to stay are right by the slopes. In winter, cars stay in the car parks and free shuttles run through the village.": "Die meisten Unterkünfte liegen direkt an der Piste. Im Winter bleiben Autos auf den Parkplätzen, und kostenlose Busse fahren durch den Ort.",
+ "Slopes for every level": "Pisten für jedes Können",
+ "The view from Cime Caron": "Die Aussicht von der Cime Caron",
+ "A cable car takes you up to 3,200 m. From the top you can see more than 1,000 peaks.": "Eine Seilbahn bringt Sie auf 3.200 m. Von oben sehen Sie mehr als 1.000 Gipfel.",
+ "High resorts keep their snow": "Hoch gelegene Skiorte behalten ihren Schnee",
+ "Days per winter with at least 30 cm of snow": "Tage pro Winter mit mindestens 30 cm Schnee",
+ "Eight low German stations": "Acht tief gelegene Stationen in Deutschland",
+ "Eight high French resorts": "Acht hoch gelegene Skiorte in Frankreich",
+ "Usual temperatures": "Übliche Temperaturen",
+ "By day and at night, in the village": "Am Tag und in der Nacht, im Ort",
+ "January": "Januar",
+ "February": "Februar",
+ "March": "März",
+ "April": "April",
+ "Beginner area, four free lifts": "Anfängerbereich, vier kostenlose Lifte",
+ "Enlarge": "Vergrößern",
+ "Your booking": "Ihre Buchung",
+ "Thesis prototype, version 8. This is not the live ski-france.com website.": "Prototyp einer Bachelorarbeit, Version 8. Dies ist nicht die echte Website ski-france.com.",
+ "Close": "Schließen",
+ "Beginners start on four free moving carpets. Good skiers have about 150 km of slopes with Orelle, and about 600 km in Les 3 Vallées.": "Anfänger starten auf vier kostenlosen Förderbändern. Geübte haben mit Orelle rund 150 km Pisten und in Les 3 Vallées rund 600 km."
+}
+const LANG=(()=>{try{return localStorage.t3lang==='de'?'de':'en'}catch{return 'en'}})(),LOC=LANG==='de'?'de-DE':'en-GB'
+function t(s,v={}){if(LANG==='de'&&!(s in DE))console.warn('No German text: '+s);let x=LANG==='de'?DE[s]??s:s;for(const k in v)x=x.replaceAll(`{${k}}`,v[k]);return x}
+if(LANG==='de'){
+ document.documentElement.lang='de'
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n
+ while(n=w.nextNode()){const s=n.data.trim();if(s&&s in DE&&!n.parentElement.closest('script,[translate=no]'))n.data=n.data.replace(s,()=>DE[s])}
+ for(const a of ['aria-label','alt','data-l'])for(const e of document.querySelectorAll(`[${a}]`))if(e.getAttribute(a) in DE)e.setAttribute(a,DE[e.getAttribute(a)])
+}
+for(const b of document.querySelectorAll('[data-lang]')){
+ b.setAttribute('aria-pressed',b.dataset.lang===LANG)
+ b.addEventListener('click',()=>{
+  if(b.dataset.lang===LANG)return
+  // The page loads again in the other language and returns to the same section.
+  const here=[...document.querySelectorAll('main section[id]')].filter(e=>e.offsetParent&&e.getBoundingClientRect().top<innerHeight/2).at(-1)
+  try{localStorage.t3lang=b.dataset.lang;sessionStorage.t3at=scrollY>300&&here?here.id:''}catch{}
+  location.hash='';location.reload()
+ })
+}
+const by=id=>document.getElementById(id),all=(s,r=document)=>[...r.querySelectorAll(s)],num=Number.isFinite
+const set=(id,t)=>{by(id).textContent=t}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')
+const DAY=864e5,utc=o=>new Intl.DateTimeFormat(LOC,{timeZone:'UTC',...o}),paris=o=>new Intl.DateTimeFormat(LOC,{timeZone:'Europe/Paris',...o})
+const dm=utc({day:'numeric',month:'long'}),dmy=utc({day:'numeric',month:'long',year:'numeric'}),mon=utc({month:'short'})
+const r0=n=>Math.round(n)||0,deg=n=>(n<0?'−'+Math.abs(n):n)+'°',euro=n=>n.toLocaleString(LOC,{style:'currency',currency:'EUR',minimumFractionDigits:n%1?2:0})
+
+// ---- Facts -----------------------------------------------------------------
+const FULL_CLOSES=Date.parse('2027-04-18')
+// Six days, discount deducted. "off" is the ski-france.com discount that is already in each price.
+const PASS={local:{adult:357.5,kid:291,family:{3:883,4:1174,5:1465,6:1756},off:{adult:10,kid:10,3:20,4:30,5:40,6:50}},full:{adult:411,kid:335,family:{3:1005,4:1350,5:1685,6:2020},off:{adult:10,kid:10,3:30,4:30,5:40,6:50}}}
+
+const trip={adults:2,kids:2}
+try{const s=JSON.parse(localStorage.t3v7||'{}');for(const k in trip)if(typeof s[k]===typeof trip[k])trip[k]=s[k]}catch{}
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,Math.round(n)||0))
+trip.adults=clamp(trip.adults,1,6);trip.kids=clamp(trip.kids,0,6)
+
+function price(area){
+ // A family pass covers 3 to 6 people: at most 2 adults, at least 1 child. Anyone else buys a single pass.
+ const p=PASS[area],single=trip.adults*p.adult+trip.kids*p.kid
+ let best={total:single,saves:0,fam:0,a:trip.adults,k:trip.kids}
+ for(let a=0;a<=Math.min(2,trip.adults);a++)for(let k=1;k<=trip.kids;k++){
+  const f=p.family[a+k];if(!f)continue
+  const left={fam:a+k,a:trip.adults-a,k:trip.kids-k},total=f+left.a*p.adult+left.k*p.kid
+  if(total<best.total||total===best.total&&left.a+left.k<best.a+best.k)best={total,saves:single-total,...left}
+ }
+ return best
+}
+const some=(n,one,many,v={})=>t(n===1?one:many,{n,...v})
+const people=()=>some(trip.adults,'{n} adult','{n} adults')+(trip.kids?' + '+some(trip.kids,'{n} child','{n} children'):'')
+// One table for both passes. The first line is the group, or what is on the booking.
+function drawPrices(label,cells,used){
+ const p=[PASS.local,PASS.full],rows=[['adult',t('Adult, 18–74'),x=>x.adult],['kid',t('Child, 5–17'),x=>x.kid],...[3,4,5,6].map(n=>['f'+n,t('Family of {n}',{n}),x=>x.family[n]])]
+ by('price-rows').innerHTML=`<tr class="total"><th scope="row">${label}</th>${cells.map(([main,sub])=>`<td><b>${main}</b>${sub?`<small>${sub}</small>`:''}</td>`).join('')}</tr>`+rows.map(([k,l,get])=>`<tr><th scope="row">${l}</th>${p.map((x,i)=>`<td${used[i].includes(k)?' class="used"':''}>${euro(get(x))}</td>`).join('')}</tr>`).join('')
+}
+const day1=utc({day:'numeric'}),span=(a,b)=>LANG==='de'?(mon.format(a)===mon.format(b)?`${day1.format(a)}. bis ${dm.format(b)}`:`${dm.format(a)} bis ${dm.format(b)}`):mon.format(a)===mon.format(b)?`${day1.format(a)} to ${dm.format(b)}`:`${dm.format(a)} to ${dm.format(b)}`
+// The page before anyone enters a booking: prices for the group chosen in the pass section.
+function drawTrip(){
+ set('adults',trip.adults);set('kids',trip.kids)
+ for(const b of all('[data-step]')){const [k,n]=b.dataset.step.split(',');b.disabled=n<0?trip[k]<=(k==='adults'?1:0):trip[k]>=6}
+ const sum=[price('local'),price('full')]
+ drawPrices(people(),sum.map(b=>[euro(b.total),b.fam?t('Family of {n}',{n:b.fam})+(b.a+b.k?' + '+some(b.a+b.k,'{n} single pass','{n} single passes'):''):'']),sum.map(b=>[b.fam?'f'+b.fam:'',b.a?'adult':'',b.k?'kid':'']))
+ set('cover-full',t('About 600 km of slopes'))
+ set('why',t('The local pass is enough for Val Thorens and Orelle. For {x} more, you can also ski in Les Menuires, Méribel and Courchevel.',{x:euro(sum[1].total-sum[0].total)}))
+ by('why').classList.remove('warn');by('buy').hidden=false
+ by('bar-text').innerHTML='<b>Val Thorens</b><br>'+t('390 places to stay')
+ try{localStorage.t3v7=JSON.stringify(trip)}catch{}
+}
+
+// ---- Booking and plan ------------------------------------------------------
+// The booking number and surname stay in this browser tab only, so a reload keeps the plan.
+let mine=null,login=null,places=new Map(),asked=0
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),guests=n=>some(n,'{n} guest','{n} guests'),L=x=>x?.[LANG]??''
+const passName={adult:n=>some(n,'{n} adult','{n} adults'),child:n=>some(n,'{n} child','{n} children'),family:n=>t('Family of {n}',{n})}
+function fail(x=''){set('b-err',x);by('b-err').hidden=!x;for(const i of ['b-number','b-surname'])by(i).setAttribute('aria-invalid',!!x)}
+async function getPlan(quiet){
+ const turn=++asked
+ if(!quiet){by('busy').hidden=false;by('go').disabled=true;fail()}
+ let r,d;try{r=await api('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(login),signal:AbortSignal.timeout(60000)});d=await r.json()}catch{}
+ if(turn!==asked)return
+ by('busy').hidden=true;by('go').disabled=false
+ if(d?.booking){
+  mine=d;document.body.classList.add('booked');try{sessionStorage.t3v7b=JSON.stringify(login)}catch{}
+  drawPlan();drawBooked();return true
+ }
+ if(!quiet)fail(t({404:'No booking matches this number and surname.',429:'Too many tries. Please wait ten minutes.',502:'The booking system is not answering. Please try again in a few minutes.'}[r?.status]||'The plan could not be loaded. Please try again.'))
+}
+function chip(id){
+ const s=places.get(id);if(!s)return ''
+ return `<button type="button" data-slope="${esc(s.id)}"><i class="mark" style="--c:${COL.find(c=>c[0]===s.colour)[2]}"></i>${esc(s.name)}</button>`
+}
+const ICON={done:'<svg viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="#16803f"/><path d="m15 27 8 8 15-18" stroke="#fff" stroke-width="5"/></svg>'}
+function drawPlan(){
+ const {booking:b,stop,plan:p,passes:c,weather:w}=mine
+ by('p-plan').hidden=by('pdf').hidden=!p;by('p-stop').hidden=!!p
+ if(!p){set('p-stop',stop==='elsewhere'?t('Your stay is in {x}. This guide only covers Val Thorens.',{x:b.resort}):t({cancelled:'This booking is cancelled, so there is no plan.',over:'This stay is over.'}[stop]));return}
+ // Ski passes: is everyone covered, and if not, until when?
+ const until=c.deadline&&Date.parse(c.deadline)
+ by('p-check').dataset.state=c.state
+ by('p-check').innerHTML=(c.missing?until?`<div class="tab-date"><span>${t(c.state==='late'?'Was due':'Order by')}</span><b>${day1.format(until)}</b><span>${mon.format(until)}</span></div>`:'<span></span>':ICON.done)+`<div><h3>${esc(L(c.title))}</h3><p>${esc(L(c.text))}</p></div>`+(c.missing&&c.state!=='late'?`<a class="btn" href="#lift-passes">${t('Compare ski passes')}</a>`:'')
+ // Weather for the stay: a real forecast where there is one, usual values for later days
+ const real=w.days.some(d=>d.real),usual=w.days.some(d=>!d.real)
+ by('p-wx').parentElement.classList.toggle('usual',!real)
+ by('p-wx').innerHTML=w.days.map(d=>{const x=Date.parse(d.date);return `<li><b>${utc({weekday:'short'}).format(x)}</b><span>${day1.format(x)}</span>${d.real?glyph(sky(d.code)):real?'<svg viewBox="0 0 32 32" aria-hidden="true"></svg>':''}<strong>${deg(d.high)}</strong><i>${deg(d.low)}</i>${d.real?`<em>${cm(d.snow)}</em>`:''}</li>`}).join('')
+ // Snow days in a usual week: the share of the last ten winters with snow on each date, added up
+ const snowDays=Math.round(w.days.reduce((n,d)=>n+(d.snowy||0)/10,0))
+ by('p-wxnote').hidden=!usual
+ set('p-wxnote',real?t('Days without a symbol show usual values.'):t('Usual values, with snow on about {n} of {m} days. The forecast starts on {x}.',{n:snowDays,m:w.days.length,x:dm.format(Date.parse(w.forecast_from))}))
+ set('p-intro',L(p.intro))
+ by('p-news').hidden=!p.closed.length
+ set('p-news',t('{x} closed, so your plan has changed.',{x:p.closed.join(', ')}))
+ const now=dayKey.format(Date.now()),open=by('tips').getAttribute('aria-expanded')==='true',days=p.days.filter(d=>d.kind==='ski'||d.kind==='rest')
+ by('p-days').innerHTML=days.map(d=>{
+  const x=Date.parse(d.date),a=d.activity
+  return `<li class="day"><span class="when">${d.date===now?t('Today'):utc({weekday:'short'}).format(x)}<b>${day1.format(x)}</b></span><h3>${esc(L(d.title))}</h3><div class="chips">${d.slopes.map(chip).join('')}</div>
+   ${a?`<p class="act"><a href="${esc(a.url)}"${a.url[0]==='#'?'':' target="_blank" rel="noopener noreferrer"'}>${esc(L(a.name))}</a></p>`:'<span class="act"></span>'}<p class="tip"${open?'':' hidden'}>${esc(L(d.text))}${a?' '+esc(d.slopes.length?`${L(a.name)}: ${L(a.check)}`:L(a.check)):''}</p></li>`
+ }).join('')
+ for(const c of all('#p-days [data-slope]'))c.addEventListener('click',()=>findSlope(c.dataset.slope))
+ by('tips').hidden=!days.length
+ by('p-book').innerHTML=p.book.map(x=>`<li><b><a href="${esc(x.href)}"${x.href[0]==='#'?'':' target="_blank" rel="noopener noreferrer"'}>${esc(L(x.name))}</a></b> ${esc(L(x.why))}</li>`).join('')
+ set('p-note',(p.by==='ai'?t('Written by AI from your booking and the slope list.')+' ':'')+t(p.staying?'Check the open slopes before you leave.':'Openings can change before your trip.'))
+}
+by('tips').addEventListener('click',()=>{const on=by('tips').getAttribute('aria-expanded')!=='true';by('tips').setAttribute('aria-expanded',on);set('tips',t(on?'Hide tips':'Show tips'));for(const e of all('.day .tip'))e.hidden=!on})
+by('pdf').addEventListener('click',async()=>{
+ by('pdf').disabled=true;by('pdf-err').hidden=true
+ try{
+  const r=await api('/api/plan.pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...login,lang:LANG}),signal:AbortSignal.timeout(60000)});if(!r.ok)throw 0
+  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=`Val Thorens ${mine.booking.arrival}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)
+ }catch{set('pdf-err',t('The PDF could not be made. Please try again.'));by('pdf-err').hidden=false}
+ by('pdf').disabled=false
+})
+function drawBooked(){
+ const {booking:b,passes:c}=mine,from=Date.parse(b.arrival),to=Date.parse(b.departure),range=span(from,to)
+ set('week-title',t('Your week, {x}',{x:range}))
+ set('p-booking',[b.accommodation,guests(b.guests),b.number].join('  ·  '))
+ by('bar-text').innerHTML=`<b>${range}</b><br>${guests(b.guests)}`
+ // Ages are only known from the passes, so there is no total for the group here.
+ const closed=from>=FULL_CLOSES-DAY,have=['Val Thorens-Orelle','Les 3 Vallées'].map(a=>b.passes.filter(x=>x.area===a)),key=x=>({adult:'adult',child:'kid',family:'f'+x.people})[x.category]
+ drawPrices(t('Your booking'),have.map(l=>l.length?[t('Booked'),l.map(x=>`${passName[x.category](x.people)}, ${t('{n} days',{n:x.days})}`).join(' + ')]:['–','']),have.map(l=>l.map(key)))
+ set('cover-full',t(closed?'The full area closes on 18 April':'About 600 km of slopes'))
+ const late=c?.state==='late',missing=!!c?.missing
+ set('why',missing?`${L(c.title)}. ${L(c.text)}`:'');by('why').classList.toggle('warn',late);by('buy').hidden=!missing||late
+}
+by('planner').addEventListener('submit',async e=>{
+ e.preventDefault()
+  const next={number:by('b-number').value.trim(),surname:by('b-surname').value.trim()}
+  if(!next.number||!next.surname)return fail(t('Enter your booking number and surname.'))
+  // Another booking: remove the last one from the page before anything loads.
+  if(mine&&(next.number!==login.number||next.surname!==login.surname)){forget();by('b-number').value=next.number;by('b-surname').value=next.surname}
+  login=next
+  if(!await getPlan()){if(!mine)login=null;return}
+ by('your-week').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+})
+function forget(){
+ if(!mine&&!login)return
+ mine=login=null;asked++;document.body.classList.remove('booked');by('busy').hidden=true;by('go').disabled=false;by('b-number').value=by('b-surname').value=''
+ try{sessionStorage.removeItem('t3v7b')}catch{}
+ drawTrip()
+}
+by('forget').addEventListener('click',()=>{forget();by('b-number').focus()})
+for(const b of all('[data-step]'))b.addEventListener('click',()=>{const [k,n]=b.dataset.step.split(',');trip[k]=clamp(trip[k]+Number(n),k==='adults'?1:0,6);drawTrip()})
+by('versus').addEventListener('change',versus)
+function versus(){for(const c of all('[data-v]'))c.classList.toggle('shown',c.dataset.v===by('versus').value)}
+
+// ---- Webcams: a small carousel on top, three cameras always open -----------
+const SK='https://www.skaping.com/',TH='https://api.skaping.com/',MINI='/media/latest/mini.jpg'
+const CAMS=[
+ ['Cime Caron',SK+'val-thorens/cime-caron',TH+'QzlPb-9TgDQ-UcTxH-xv8KW/media/latest/large.jpg'],
+ ['Village centre',SK+'valthorens/station',TH+'tHCTk-f4ZXm-e4NYt-ZfRkr'+MINI],
+ ['La Bee',SK+'val-thorens/tyrolienne-la-bee',TH+'3hF6T-pqbOx-AFvLe-dpMgD'+MINI],
+ ['3 Vallées',SK+'valthorens/3vallees',TH+'4sJn-4879-A5wg-RWfm-8RKG'+MINI],
+ ['Funitel Thorens',SK+'valthorens/funitelthorens',TH+'Iz0R-K010-VJyC-XPp2-5OrM'+MINI],
+ ['Boismint',SK+'valthorens/boismint',TH+'I1rwn-sAA3s-Qcsnp-IwOmx'+MINI],
+ ['Lac Blanc',SK+'valthorens/stade',TH+'hHWSy-HBjoG-tdsPH-6rEFl'+MINI],
+ ['Prosneige',SK+'valthorens/prosneige',TH+'EdhD-J696-lZPd-i0xE-CqXk'+MINI],
+ ['La Maison',SK+'valthorens/lamaison',TH+'0qmB-W208-FhUp-eDJW-695z'+MINI],
+ ['Snowcam',SK+'valthorens/snowcam/2026',TH+'BD4ji-ApOta-vCFvB-c0MRE'+MINI],
+ ['Plan Bouchet',"https://app.webcam-hd.com/orelle/sommet-orelle",'https://www.trinum.com/ibox/FTPCam/mega_orelle_sommet-tc-orelle.jpg'],
+ ['Pointe du Bouchet',"https://app.webcam-hd.com/orelle/tyrolienne",'https://www.trinum.com/ibox/FTPCam/mega_val_thorens_tyrolienne.jpg']
+].map(([n,url,img])=>({n,url,img}))
+let shown=[0,1,2],oldest=0,inView=false
+const started=[0,0,0]
+try{const s=JSON.parse(localStorage.t3v7cams||'[]');if(s.length===3&&new Set(s).size===3&&s.every(i=>CAMS[i]))shown=s}catch{}
+by('reel').innerHTML=CAMS.map((c,i)=>`<li><button type="button" data-cam="${i}"><span class="thumb"><img src="${c.img}" alt="" fetchpriority="high" referrerpolicy="no-referrer"></span>${t(c.n)}</button></li>`).join('')
+for(const im of all('.thumb img'))im.addEventListener('error',()=>{im.hidden=true})
+by('big3').innerHTML=shown.map(()=>'<figure><iframe referrerpolicy="no-referrer" allowfullscreen></iframe><figcaption><b></b></figcaption></figure>').join('')
+function drawCam(slot){
+ const f=by('big3').children[slot],c=CAMS[shown[slot]],i=f.querySelector('iframe')
+ i.title=t('{x} webcam',{x:t(c.n)});i.style.backgroundImage=`url("${c.img}")`;i.src=c.url;started[slot]=Date.now();f.querySelector('b').textContent=t(c.n)
+}
+function markCams(){for(const b of all('[data-cam]'))b.setAttribute('aria-pressed',shown.includes(Number(b.dataset.cam)));try{localStorage.t3v7cams=JSON.stringify(shown)}catch{}}
+function show(i){
+ if(shown.includes(i))return
+ // The new camera takes the place of the one that has been on screen longest.
+ shown[oldest]=i;drawCam(oldest);oldest=(oldest+1)%3;markCams()
+}
+for(const b of all('[data-cam]'))b.addEventListener('click',()=>show(Number(b.dataset.cam)))
+by('ruler').addEventListener('click',()=>{show(CAMS.findIndex(c=>c.n==='Snowcam'));by('webcams').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})
+by('ruler').firstElementChild.addEventListener('error',()=>{by('ruler').hidden=true;by('r-body').style.gridTemplateColumns='1fr'})
+shown.forEach((_,s)=>drawCam(s));markCams()
+// The players start with the page. They go to sleep after five minutes without a click, so the ones in view are started again
+// before that, which also brings the newest picture. A player that somebody is using is left alone.
+function wake(){if(inView&&!document.hidden)shown.forEach((_,s)=>{if(Date.now()-started[s]>27e4&&document.activeElement!==by('big3').children[s].querySelector('iframe'))drawCam(s)})}
+new IntersectionObserver(e=>{inView=e.at(-1).isIntersecting;wake()}).observe(by('big3'))
+setInterval(wake,15000);document.addEventListener('visibilitychange',wake)
+setInterval(()=>{if(!document.hidden)all('.thumb img').forEach((im,i)=>{im.hidden=false;im.src=CAMS[i].img+'?'+Date.now()})},6e5)
+const reel=by('reel'),ends=()=>{by('cam-prev').disabled=reel.scrollLeft<4;by('cam-next').disabled=reel.scrollLeft>reel.scrollWidth-reel.clientWidth-4}
+for(const [id,d] of [['cam-prev',-1],['cam-next',1]])by(id).addEventListener('click',()=>reel.scrollBy({left:d*reel.clientWidth*.8,behavior:'smooth'}))
+reel.addEventListener('scroll',ends,{passive:true});addEventListener('resize',ends);ends()
+
+// ---- Slopes ----------------------------------------------------------------
+// Positions are pixels on the 2406 × 1812 resort map. "s" lists the names used in the official report.
+const RUNS=[
+ {c:'pink',x:905,y:800,n:'Beginner area',t:'Beside the village, next to the free lifts.',s:['Espace Débutant']},
+ {c:'green',x:1000,y:712,n:'Flocon and Combe de Thorens',t:'Green slopes back towards the village.',s:['Flocon','Combe de Thorens']},
+ {c:'green',x:1055,y:616,n:'2 Combes',t:'A longer green from the top of the Cascades chairlift.',s:['2 Combes']},
+ {c:'bluer',x:1560,y:890,n:'Blanchot and Tétras',t:'Sunny blues, almost 1,000 m of descent when linked. Boismint chairlift, best in the morning.',s:['Blanchot','Tétras']},
+ {c:'redr',x:1095,y:535,n:'Christine',t:'A long, scenic red of about 700 m descent. Péclet lift, best on rested legs.',s:['Christine']},
+ {c:'redr',x:1758,y:1390,n:'Mauriennaise',t:'A long red down into Orelle with a wide valley view. Grand Fond lift. Leave time for the lifts back.',s:[]},
+ {c:'redr',x:1500,y:1010,n:'Boismint and Plan de l’Eau',t:'Two linked reds, open at the top, with a long way down. Boismint area.',s:['Boismint','Plan de l’Eau']},
+ {c:'black',x:400,y:650,n:'Goitschel',t:'A steep black below Col de la Chambre. Go in good visibility.',s:['Marielle Goitschel']},
+ {c:'black',x:1920,y:490,n:'Combe de Caron',t:'The best-known black, from the Cime Caron cable car. Advanced skiers only.',s:['Combe de Caron']}
+]
+by('runs').innerHTML=RUNS.map((r,i)=>`<li data-run="${i}"><button type="button" aria-pressed="false" data-go="${i}"><span class="dot ${r.c}">${i+1}</span><span><b>${t(r.n)}</b><span class="t">${t(r.t)}</span></span><span class="st" data-st="${i}"></span></button></li>`).join('')
+by('inner').insertAdjacentHTML('beforeend',RUNS.map((r,i)=>`<button type="button" class="pin ${r.c}" data-run="${i}" data-go="${i}" aria-pressed="false" aria-label="${t(r.n)}" style="left:${r.x/24.06}%;top:${r.y/18.12}%">${i+1}</button>`).join(''))
+let chosen=-1
+function go(i){
+ chosen=i===chosen?-1:i
+ if(chosen>=0)view('picks')
+ const r=RUNS[chosen],z=r?2.3:1,box={width:by('inner').offsetWidth,height:by('inner').offsetHeight}
+ const at=(p,size)=>Math.min(0,Math.max(size-size*z,size/2-p*size*z))
+ by('inner').style.transform=r?`translate(${at(r.x/2406,box.width)}px,${at(r.y/1812,box.height)}px) scale(${z})`:''
+ by('map').scrollLeft=r?at(r.x/2406,box.width)+r.x/2406*box.width*z-by('map').clientWidth/2:0
+ by('mapinfo').hidden=!r;by('mapinfo').innerHTML=r?`<b>${t(r.n)}</b>${t(r.t)}`:''
+ by('inner').style.setProperty('--z',z);by('reset').hidden=!r
+ for(const b of all('[data-go]'))b.setAttribute('aria-pressed',Number(b.dataset.go)===chosen)
+}
+function view(v){
+ for(const b of all('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===v)
+ const old=by('map').querySelector('iframe')
+ if(v==='live'&&!old){if(chosen>=0)go(chosen);by('map').insertAdjacentHTML('beforeend','<p class="wait">'+t('Loading the live map. This can take 15 seconds.')+'</p><iframe title="'+t('Live slope map of Les 3 Vallées')+'" src="https://m.itinemap.com/fr/les-3-vallees?zone=86" referrerpolicy="no-referrer"></iframe>')}
+ if(v==='picks'){old?.remove();by('map').querySelector('.wait')?.remove()}
+}
+for(const b of all('[data-view]'))b.addEventListener('click',()=>view(b.dataset.view))
+for(const b of all('[data-go]'))b.addEventListener('click',()=>go(Number(b.dataset.go)))
+by('reset').addEventListener('click',()=>go(chosen))
+// The enlarged map covers the page, so everything behind it is switched off until it is closed.
+function enlarge(on){
+ const map=by('map'),keep=chosen
+ map.classList.toggle('big',on);document.documentElement.style.overflow=on?'hidden':''
+ for(let e=map;e!==document.body;e=e.parentElement)for(const x of e.parentElement.children)if(x!==e)x.inert=on
+ by('enlarge').setAttribute('aria-expanded',on);by('enlarge').lastElementChild.textContent=t(on?'Close':'Enlarge')
+ if(keep>=0){chosen=-1;go(keep)}
+ by('enlarge').focus({preventScroll:true})
+}
+by('enlarge').addEventListener('click',()=>enlarge(!by('map').classList.contains('big')))
+addEventListener('keydown',e=>{if(e.key==='Escape'&&by('map').classList.contains('big'))enlarge(false)})
+addEventListener('resize',()=>{if(chosen>=0){const i=chosen;chosen=-1;go(i)}})
+
+// ---- Official report -------------------------------------------------------
+const longDate=paris({day:'numeric',month:'long',year:'numeric'}),shortDate=paris({day:'numeric',month:'long'}),dayKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'})
+const COL=[['green',t('Green'),'var(--green)'],['blue',t('Blue'),'var(--bluep)'],['red',t('Red'),'var(--redp)'],['black',t('Black'),'var(--blackp)']]
+let reportKey
+function drawReport(r){
+ const key=r?[r.fetched_ms,r.staff_ms,r.new_snow?.read_ms,dayKey.format(Date.now())].join():0;if(key===reportKey)return
+ const again=reportKey!==undefined;reportKey=key;places=new Map((r?.items||[]).map(p=>[p.id,p]));drawBoard(r)
+ if(mine){drawPlan();if(again)getPlan(true)}
+ by('r-body').hidden=by('open').hidden=!r;by('r-none').hidden=!!r;by('f-snow').hidden=by('f-open').hidden=!r
+ if(!r)return
+ const at=Date.parse(r.report_date+'T12:00:00Z'),today=r.report_date===dayKey.format(Date.now()),when=today?t('slopes open today'):t('slopes open on {x}',{x:shortDate.format(at)})
+ set('r-date',longDate.format(at));by('r-date').dateTime=r.report_date
+ // New snow first. Without a reading, the date of the last snowfall takes its place.
+ const n=r.new_snow,fell=r.last_snowfall&&shortDate.format(Date.parse(r.last_snowfall+'T12:00:00Z'))
+ by('r-new').classList.toggle('words',!n)
+ by('r-new').innerHTML=n?`${n.cm}<small>cm</small><span>${t('new snow on {x}',{x:shortDate.format(n.read_ms).replace(' ','\u00a0')})}</span>`:`${esc(fell||'–')}<span>${t('last snowfall')}</span>`
+ const more=[[t('Snow depth'),t('{a} cm village, {b} cm top',{a:r.village_cm,b:r.upper_cm})]]
+
+ if(r.avalanche)more.push([t('Avalanche risk'),`${t('{n} of 5',{n:r.avalanche})}<span class="risk" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=r.avalanche?'on':''}"></i>`).join('')}</span>`])
+ by('r-more').innerHTML=more.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')
+ const slopes=r.items.filter(i=>i.kind==='slope'),lifts=r.items.filter(i=>i.kind==='lift'),on=l=>l.filter(i=>i.state==='open').length
+ set('o-n',on(slopes));set('o-of','/'+slopes.length);set('o-title',when);set('o-lifts',t('{a} of {b} lifts open',{a:on(lifts),b:lifts.length}))
+ by('o-rows').innerHTML=COL.map(([c,l,v])=>{const mine=slopes.filter(s=>s.colour===c).sort((a,b)=>(b.state==='open')-(a.state==='open'));return `<li class="row"><span>${l} <b>${t('{a} of {b}',{a:on(mine),b:mine.length})}</b></span><span class="bits" style="--c:${v}" aria-hidden="true">${mine.map(s=>`<i class="${s.state==='open'?'on':''}" title="${esc(s.name)}, ${SAYS[s.state].toLowerCase()}${s.hours?' '+s.hours.replace(' - ',' – '):''}"></i>`).join('')}</span></li>`}).join('')
+ const recent=n&&Date.now()-n.read_ms<2*DAY
+ by('f-snow').innerHTML=recent?`<b>${n.cm} cm</b>${t('new snow')}`:`<b>${r.upper_cm} cm</b>${t('snow on top')}`
+ by('f-open').innerHTML=`<b>${t('{a} of {b}',{a:on(slopes),b:slopes.length})}</b>${when}`
+ RUNS.forEach((run,i)=>{
+  const st=run.s.map(n=>slopes.find(s=>s.name===n)?.state).filter(Boolean),e=document.querySelector(`[data-st="${i}"]`)
+  const s=!st.length?'':st.every(x=>x==='open')?'open':st.some(x=>x==='open')?'part':st[0]
+  e.dataset.s=s;e.textContent=s?t({open:'Open',part:'Partly open',closed:'Closed',later:'Opens later',unknown:'Not known'}[s]):t('Not known')
+ })
+
+}
+
+// ---- Every slope -----------------------------------------------------------
+const SAYS={open:t('Open'),closed:t('Closed'),later:t('Opens later'),unknown:t('Not known')},plainText=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+function drawBoard(r){
+ by('all-slopes').hidden=!r;if(!r)return
+ const slopes=r.items.filter(i=>i.kind==='slope'),areas=[...new Set(slopes.map(s=>s.sector))].map(n=>[n,slopes.filter(s=>s.sector===n)])
+ // Four columns. A small area goes under the shortest column.
+ const cols=[[],[],[],[]],size=c=>c.reduce((n,a)=>n+a[1].length+3,0)
+ for(const a of areas.toSorted((a,b)=>b[1].length-a[1].length))cols.toSorted((a,b)=>size(a)-size(b))[0].push(a)
+ const wide=matchMedia('(min-width:641px)').matches
+ by('sectors').innerHTML=cols.map(c=>`<div>${c.map(([n,l])=>`<details${wide?' open':''}><summary>${esc(n)}<span>${t('{a} of {b} open',{a:l.filter(s=>s.state==='open').length,b:l.length})}</span></summary><ul>${COL.flatMap(([k,label,v])=>l.filter(s=>s.colour===k).map(s=>`<li class="is-${s.state}" data-id="${esc(s.id)}"><i class="mark${s.state==='open'?'':' shut'}" style="--c:${v}" role="img" aria-label="${label}"></i><b>${esc(s.name)}</b><span>${s.state==='open'&&s.hours?s.hours.replace(' - ',' – '):SAYS[s.state]}</span></li>`)).join('')}</ul></details>`).join('')}</div>`).join('')
+ const day=shortDate.format(Date.parse(r.report_date+'T12:00:00Z'))
+ set('a-when',r.staff_ms?t('Report of {x}, updated on {y} at {z}',{x:day,y:shortDate.format(r.staff_ms),z:paris({hour:'2-digit',minute:'2-digit'}).format(r.staff_ms)}):t('Report of {x}',{x:day}))
+ const fresh=slopes.filter(s=>s.was&&s.since_ms>Date.now()-2*DAY),names=f=>fresh.filter(f).map(s=>s.name).join(', '),now=names(s=>s.state==='open'),shut=names(s=>s.state==='closed')
+ by('a-news').hidden=!now&&!shut
+ set('a-news',[now&&t('Now open')+': '+now,shut&&t('Now closed')+': '+shut].filter(Boolean).join('. ')+'.')
+ sift()
+}
+function sift(){
+ const q=plainText(by('a-find').value.trim()),only=by('a-open').checked;let n=0
+ for(const li of all('#sectors li')){const s=places.get(li.dataset.id);li.hidden=only&&s.state!=='open'||!plainText(s.name).includes(q);n+=!li.hidden;li.classList.remove('hit')}
+ for(const d of all('#sectors details')){d.hidden=!all('li',d).some(li=>!li.hidden);if(q)d.open=true}
+ by('a-none').hidden=n>0
+}
+by('a-open').addEventListener('change',sift);by('a-find').addEventListener('input',sift)
+// A slope in the plan leads to its number on the map, or to its line in the list if it has no number.
+function findSlope(id){
+ const s=places.get(id),i=RUNS.findIndex(r=>r.s.includes(s.name)),smooth={behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}
+ if(i>=0){filter('all');chosen=-1;go(i);by('map').scrollIntoView(smooth);return}
+ by('all-slopes').open=true;by('a-find').value='';by('a-open').checked=false;sift()
+ const li=all('#sectors li').find(e=>e.dataset.id===id);li.closest('details').open=true;li.classList.add('hit');li.scrollIntoView(smooth)
+}
+
+// ---- Forecast --------------------------------------------------------------
+const icons={
+ sun:'<circle cx="16" cy="16" r="6" fill="#ffc72c"/><path d="M16 1v5m0 20v5M1 16h5m20 0h5M5 5l4 4m14 14 4 4m0-22-4 4M9 23l-4 4" stroke="#ffc72c"/>',
+ moon:'<path d="M23 23a11 11 0 0 1-13-16 11 11 0 1 0 13 16Z" fill="#cfe2f1"/>',
+ cloud:'<path d="M7 23a5 5 0 0 1-1-10 8 8 0 0 1 15-2 6 6 0 0 1 3 12Z" fill="#d6e5f1"/>',
+ part:'<circle cx="10" cy="10" r="6" fill="#ffc72c"/><path d="M11 25a5 5 0 0 1-1-10 8 8 0 0 1 14 1 5 5 0 0 1 1 9Z" fill="#e1edf6"/>',
+ snow:'<path d="M8 19a4 4 0 0 1-.5-8 7 7 0 0 1 13-.5 4 4 0 0 1 4 8.5Z" fill="#dfeef8"/><path d="M9 23v6m-2.500-4.500 5 3m0-3-5 3M21 23v6m-2.500-4.500 5 3m0-3-5 3" stroke="#8fe3ff"/>',
+ rain:'<path d="M8 19a4 4 0 0 1-.5-8 7 7 0 0 1 13-.5 4 4 0 0 1 4 8.5Z" fill="#dfeef8"/><path d="m10 23-2 5m10-5-2 5m10-5-2 5" stroke="#7cc4f0"/>',
+ fog:'<path d="M3 9h23M6 15h23M3 21h23" stroke="#c9dcea"/>',
+ storm:'<path d="M8 19a4 4 0 0 1-.5-8 7 7 0 0 1 13-.5 4 4 0 0 1 4 8.5Z" fill="#d5e0ee"/><path d="m18 18-6 7h5l-3 6 8-8h-5l4-5Z" fill="#ffc72c"/>'
+}
+function sky(c,day=1){
+ if(c===0)return day?['sun',t('Sunny')]:['moon',t('Clear night')]
+ if(c===1||c===2)return day?['part',t('Partly sunny')]:['cloud',t('Partly cloudy')]
+ if(c===3)return ['cloud',t('Overcast')]
+ if(c===45||c===48)return ['fog',t('Fog')]
+ if([71,73,75,77,85,86].includes(c))return ['snow',t('Snow')]
+ if([95,96,99].includes(c))return ['storm',t('Thunderstorms')]
+ return num(c)?['rain',t('Rain or drizzle')]:['cloud',t('Forecast')]
+}
+const glyph=([k,l])=>`<svg role="img" aria-label="${l}" viewBox="0 0 32 32" fill="none" stroke-width="1.8" stroke-linecap="round">${icons[k]}</svg>`
+const wday=paris({weekday:'short'}),dnum=paris({day:'numeric'}),clock=paris({hour:'2-digit',minute:'2-digit'}),cm=n=>n>0&&n<.5?'<1 cm':r0(n)+' cm'
+let period='today'
+function showPeriod(p){period=p;for(const b of all('[data-period]'))b.setAttribute('aria-pressed',b.dataset.period===p);by('wx-week').hidden=p!=='week';by('wx-today').hidden=p!=='today'}
+for(const b of all('[data-period]'))b.addEventListener('click',()=>{if(by('wx-msg').hidden)showPeriod(b.dataset.period)})
+function drawWeather(d){
+ const h=(d?.forecast||[]).filter(r=>num(r.temp_c)&&num(r.valid_ms)),wk=(d?.weekly||[]).filter(r=>[r.t,r.low,r.high,r.snow].every(num)),ok=h.length>0&&wk.length===7
+ by('wx-msg').hidden=ok;by('f-temp').hidden=!ok
+ if(!ok){by('wx-week').hidden=by('wx-today').hidden=true;return false}
+ // Today: now, and the next hours
+ const n=h[0],s=sky(n.code,n.day)
+ by('wx-icon').innerHTML=glyph(s);set('wx-temp',deg(r0(n.temp_c))+'C');set('wx-sky',s[1]);set('wx-wind',num(n.wind_kmh)?t('Wind {n} km/h',{n:r0(n.wind_kmh)}):'')
+ const soon=h.slice(0,12).reduce((a,r)=>a+(r.snow||0),0)
+ set('wx-day',soon>=.5?t('{n} cm of new snow in the next 12 hours',{n:r0(soon)}):t('Hardly any new snow in the next 12 hours'))
+ by('f-temp').innerHTML=`<b>${deg(r0(n.temp_c))}C</b>${t('in the village now')}`
+ by('wx-hours').innerHTML=h.filter((_,i)=>i%2===0).slice(0,6).map(r=>`<li><b>${clock.format(r.valid_ms)}</b>${glyph(sky(r.code,r.day))}<strong>${deg(r0(r.temp_c))}</strong></li>`).join('')
+ // Seven days
+ by('wx-days').innerHTML=wk.map(r=>`<li><b>${wday.format(r.t)}</b><span>${dnum.format(r.t)}</span>${glyph(sky(r.code))}<strong>${deg(r0(r.high))}</strong><i>${deg(r0(r.low))}</i><em>${cm(r.snow)}</em></li>`).join('')
+ showPeriod(period);return true
+}
+
+let timer,failed=0
+async function load(ask=true){
+ clearTimeout(timer)
+ let d;try{const r=await api('/api/guide',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(r.ok)d=await r.json()}catch{}
+ // A slow computer can miss the first try, so the page tries again a few times before it says so.
+ if(!d&&++failed<5){timer=setTimeout(load,2000,ask);return}
+ if(d){failed=0;drawReport(d.report)}
+ if(drawWeather(d)){there();timer=setTimeout(load,3e5);return}
+ if(d&&(ask||d.refreshing)){
+  by('retry').hidden=true;set('wx-status',t('Loading the forecast…'))
+  if(ask&&!d.refreshing)try{await api('/api/forecast-refresh',{method:'POST',signal:AbortSignal.timeout(16000)})}catch{}
+  timer=setTimeout(load,1000,false);return
+ }
+ set('wx-status',t(d?'The forecast is not available right now.':'The forecast is not available right now.'))
+ by('retry').hidden=false;timer=setTimeout(load,3e5)
+}
+by('retry').addEventListener('click',()=>load())
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){by('report').classList.add('seen');o.disconnect()}},{threshold:.2}).observe(by('report'))
+drawTrip();versus()
+// Phones without the narrow heading font use a wider one. The big title then gets smaller until it fits.
+{const h=document.querySelector('h1'),fit=()=>{h.style.fontSize='';const w=h.parentElement.clientWidth,r=document.createRange();r.selectNodeContents(h);const n=r.getBoundingClientRect().width;if(n>w)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*w/n+'px'};fit();addEventListener('resize',fit)}
+// A link such as /#all-slopes opens the list, also from the footer.
+function unfold(){if(location.hash==='#all-slopes')by('all-slopes').open=true}
+addEventListener('hashchange',unfold);for(const a of all('a[href="#all-slopes"]'))a.addEventListener('click',()=>{by('all-slopes').open=true});unfold()
+// That part only gets its size once the data is here, so the page moves there again.
+let moved=false,at='';for(const e of ['wheel','touchstart','keydown','pointerdown'])addEventListener(e,()=>{moved=true},{once:true,passive:true})
+try{at=sessionStorage.t3at||'';sessionStorage.removeItem('t3at')}catch{}
+const there=()=>{const id=at||location.hash.slice(1);if(!moved&&id)by(id)?.scrollIntoView({behavior:'instant'})}
+load().then(()=>{
+ there();setTimeout(()=>document.documentElement.classList.add('loaded'),300)
+ try{login=JSON.parse(sessionStorage.t3v7b||'null')}catch{}
+ if(login){by('b-number').value=login.number;by('b-surname').value=login.surname;getPlan().then(ok=>{if(!ok&&!mine)login=null;there()})}
+})
+</script>
+</body>
+</html>
