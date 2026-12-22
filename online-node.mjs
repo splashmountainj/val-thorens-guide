@@ -1,5 +1,5 @@
 // Only for the online copy: the few Node functions that plan.mjs, places.mjs and pdf.mjs use, for a browser.
-const names=['usual.json','pdf-header.jpg']
+const names=['pdf-header.jpg']
 const files=Object.fromEntries(await Promise.all(names.map(async f=>[f,new Uint8Array(await(await fetch(new URL(f,import.meta.url))).arrayBuffer())])))
 export default {readFileSync:(url,text)=>{const b=files[String(url).split('/').pop()];return text?new TextDecoder().decode(b):b}}
 // The key only matters where plans are saved, and the online copy saves none.

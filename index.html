@@ -396,7 +396,7 @@ footer a,footer .fold>summary{color:#fff}footer .fold>summary::after{background:
 <main id="top">
 <div class="hero"><div class="wrap">
  <h1>Val Thorens</h1>
- <p class="tag">Stay at 2,300 m in Les 3 Vallées and ski straight from the village.</p>
+ <p class="tag" id="d-tag"></p>
  <p class="facts"><span id="f-temp" hidden></span><span id="f-snow" hidden></span><span id="f-open" hidden></span></p>
 </div></div>
 
@@ -427,7 +427,7 @@ footer a,footer .fold>summary{color:#fff}footer .fold>summary::after{background:
    <div class="sheethead"><h3>Snow report</h3><time id="r-date"></time></div>
    <p id="r-none" style="margin-top:14px">No snow report available.</p>
    <div id="r-body" hidden>
-    <button type="button" class="ruler" id="ruler" aria-label="Open the Snowcam"><img src="https://api.skaping.com/BD4ji-ApOta-vCFvB-c0MRE/media/latest/large.jpg" alt="" referrerpolicy="no-referrer"></button>
+    <button type="button" class="ruler" id="ruler" aria-label="Open the Snowcam"><img alt="" referrerpolicy="no-referrer"></button>
     <div class="fresh"><strong id="r-new"></strong><span id="r-what"></span></div>
     <dl class="more" id="r-more"></dl>
    </div>
@@ -445,26 +445,16 @@ footer a,footer .fold>summary{color:#fff}footer .fold>summary::after{background:
  <div class="whytop">
   <div>
    <h2>Why Val Thorens?</h2>
-   <p class="lead">Europe’s highest ski resort has been named the World’s Best Ski Resort eleven times, most recently in November 2026.</p>
-   <div class="reasons">
-    <div><h3>Snow from November to May</h3><p>The village lies at 2,300 m, and almost all slopes are above 2,000 m. Six glaciers rise above the resort. This winter you can ski from 21 November to 2 May.</p></div>
-    <div><h3>Skiing from the door</h3><p>Most places to stay are right by the slopes. In winter, cars stay in the car parks and free shuttles run through the village.</p></div>
-    <div><h3>Slopes for every level</h3><p>Beginners start on four free moving carpets. Good skiers have about 150 km of slopes with Orelle, and about 600 km in Les 3 Vallées.</p></div>
-    <div><h3>The view from Cime Caron</h3><p>A cable car takes you up to 3,200 m. From the top you can see more than 1,000 peaks.</p></div>
-   </div>
+   <p class="lead" id="d-lead"></p>
+   <div class="reasons" id="d-reasons"></div>
   </div>
   <img src="photo3.jpg" width="1620" height="1080" alt="Val Thorens below its snow-covered slopes">
  </div>
  <div class="wrap">
   <div id="usual"><div><h3>Usual temperatures</h3><p class="note">By day and at night, in the village</p></div>
-  <ul class="months"><li><b>January</b><strong>−3°</strong><i>−11°</i></li><li><b>February</b><strong>−1°</strong><i>−10°</i></li><li><b>March</b><strong>−1°</strong><i>−9°</i></li><li><b>April</b><strong>3°</strong><i>−5°</i></li></ul></div>
+  <ul class="months" id="d-months"></ul></div>
  <div class="villages" id="villages"><h3>Higher than its neighbours</h3>
- <ul class="near" aria-label="Four villages in Les 3 Vallées">
-  <li class="here"><div class="peak" style="--m:2300"><h4 translate="no">Val Thorens</h4><b>2,300 m</b></div><p class="mood">High up, lively in the evening</p><p><small>Local slopes</small>140 km</p><p><small>First days on skis</small>Beginner area, four free lifts</p><p><small>Childcare</small>From 18 months, ski kindergarten from 3 years</p><p class="go"><a href="https://en.ski-france.com/ski-area-3-vallees/val-thorens/">390 places to stay</a></p></li>
-  <li><div class="peak" style="--m:1850"><h4 translate="no">Les Menuires</h4><b>1,850 m</b></div><p class="mood">Sunny family village</p><p><small>Local slopes</small>More than 120 km</p><p><small>First days on skis</small>Two beginner areas, five free lifts</p><p><small>Childcare</small>From 3 months</p><p class="go"><a href="https://en.ski-france.com/ski-area-3-vallees/les-menuires/">815 places to stay</a></p></li>
-  <li><div class="peak" style="--m:1450"><h4 translate="no">Méribel</h4><b>1,450 m</b></div><p class="mood">Wooden chalets among pine trees</p><p><small>Local slopes</small>120 km</p><p><small>First days on skis</small>A beginner slope closed to snowboards</p><p><small>Childcare</small>Nursery and ski kindergarten</p><p class="go"><a href="https://en.ski-france.com/ski-area-3-vallees/meribel/">121 places to stay</a></p></li>
-  <li><div class="peak" style="--m:1850"><h4 translate="no">Courchevel 1850</h4><b>1,850 m</b></div><p class="mood">Exclusive and expensive</p><p><small>Local slopes</small>92 slopes</p><p><small>First days on skis</small>Easy forest slopes</p><p><small>Childcare</small>Nursery and ski kindergarten</p><p class="go"><a href="https://en.ski-france.com/ski-area-3-vallees/courchevel-1850/">19 places to stay</a></p></li>
- </ul></div>
+ <ul class="near" id="d-villages" aria-label="Four villages in Les 3 Vallées"></ul></div>
 </div></section>
 
 <section class="result mine" id="your-week"><div class="wrap">
@@ -514,43 +504,34 @@ footer a,footer .fold>summary{color:#fff}footer .fold>summary::after{background:
 
 <section class="block" id="activities"><div class="wrap">
  <div class="sechead"><h2>Things to do without skis</h2><p><a href="https://www.valthorens.com/en/decouvrir/hiver/" target="_blank" rel="noopener noreferrer">All winter activities</a></p></div>
- <div class="off">
-  <article class="a1"><h3>Explor Games</h3><p>Choose a story at the top of Cime Caron. Use a tablet to find clues and solve puzzles together.</p><a href="https://www.valthorens.com/en/activites/explor-games/" target="_blank" rel="noopener noreferrer">Explore the adventures</a></article>
-  <article class="a2"><h3>Cosmojet sledge run</h3><p>Follow the bends of a marked run for more than five kilometres. Check the age rules for riding together.</p><a href="https://www.valthorens.com/en/activites/luge-cosmojet/" target="_blank" rel="noopener noreferrer">Plan a sledge run</a></article>
-  <article class="a3"><h3>The Board</h3><p>Swap ski boots for a swimsuit at the indoor pool, or see which sports spaces are free.</p><a href="https://www.valthorens.com/en/activites/le-board-val-thorens-centre-sportif/" target="_blank" rel="noopener noreferrer">See facilities and times</a></article>
- </div>
+ <div class="off" id="d-cards"></div>
 </div></section>
 
 <section class="passes" id="lift-passes"><div class="wrap">
- <div class="sechead"><h2>Ski passes</h2><p><b>Free to cancel or change before arrival.</b><b>No deposit.</b></p></div>
+ <div class="sechead"><h2>Ski passes</h2><p id="d-passes"></p></div>
  <div class="passbox">
   <table class="prices" aria-label="Prices for six days">
-   <thead><tr><th scope="col">Six days</th><th scope="col">Val Thorens–Orelle<span>About 150 km of slopes</span></th><th scope="col">Les 3 Vallées<span id="cover-full"></span></th></tr></thead>
+   <thead><tr><th scope="col">Six days</th><th scope="col">Val Thorens–Orelle<span id="cover-local"></span></th><th scope="col">Les 3 Vallées<span id="cover-full"></span></th></tr></thead>
    <tbody id="price-rows"></tbody>
   </table>
   <div class="passside">
    <div class="party choosing">
-    <div><span class="lab" id="l-a">Adults 18–74</span><div class="step" role="group" aria-labelledby="l-a"><button type="button" data-step="adults,-1" aria-label="One adult fewer">−</button><output id="adults"></output><button type="button" data-step="adults,1" aria-label="One adult more">+</button></div></div>
-    <div><span class="lab" id="l-c">Children 5–17</span><div class="step" role="group" aria-labelledby="l-c"><button type="button" data-step="kids,-1" aria-label="One child fewer">−</button><output id="kids"></output><button type="button" data-step="kids,1" aria-label="One child more">+</button></div></div>
+    <div><span class="lab" id="l-a"></span><div class="step" role="group" aria-labelledby="l-a"><button type="button" data-step="adults,-1" aria-label="One adult fewer">−</button><output id="adults"></output><button type="button" data-step="adults,1" aria-label="One adult more">+</button></div></div>
+    <div><span class="lab" id="l-c"></span><div class="step" role="group" aria-labelledby="l-c"><button type="button" data-step="kids,-1" aria-label="One child fewer">−</button><output id="kids"></output><button type="button" data-step="kids,1" aria-label="One child more">+</button></div></div>
    </div>
    <p id="why" aria-live="polite"></p>
    <a class="btn" id="buy" href="https://en.ski-france.com/ski-area-3-vallees/val-thorens/#content-skipass">Choose your ski pass</a>
   </div>
  </div>
- <p class="note">Our discount is already in every price: €10 per adult or child, €20 to €50 per family. Prices for the week of 26 December, checked on 22 December 2026. A family pass covers up to 2 adults with their children aged 5–17.</p>
+ <p class="note" id="d-passnote"></p>
 </div></section>
 
 <section class="block" id="ski-schools"><div class="wrap">
  <div class="sechead"><h2>Ski schools</h2><p><a href="https://www.valthorens.com/en/ski/ecoles/" target="_blank" rel="noopener noreferrer">All ski schools</a></p></div>
- <p class="lead">Before you book, ask where your group meets and which ski pass the lessons need.</p>
+ <p class="lead" id="d-school"></p>
  <table class="schools">
   <thead><tr><th scope="col">School</th><th scope="col">Children</th><th scope="col">Group size</th><th scope="col">Languages</th><th scope="col">Book</th></tr></thead>
-  <tbody>
-  <tr><th scope="row"><span translate="no">ESF</span><small>French Ski School</small></th><td data-l="Children">From 3 years, group lessons from 5</td><td data-l="Group size">Ask the school</td><td data-l="Languages">English, French</td><td><a href="https://www.valthorens.com/en/commerce-service/ecole-du-ski-francais-esf/" target="_blank" rel="noopener noreferrer">See the lessons</a></td></tr>
-  <tr><th scope="row"><span translate="no">Audacius</span><small>Formerly Prosneige</small></th><td data-l="Children">From 3 years, in its own snow garden</td><td data-l="Group size">At most 6 for the youngest children</td><td data-l="Languages">More than 15</td><td><a href="https://www.valthorens.com/en/commerce-service/ecole-de-ski-et-snowboard-audacius/" target="_blank" rel="noopener noreferrer">See the lessons</a></td></tr>
-  <tr><th scope="row"><span translate="no">Oxyski</span><small>Also called Oxygène</small></th><td data-l="Children">Group lessons from 5 years</td><td data-l="Group size">At most 8, or 6 for beginner children</td><td data-l="Languages">English, German, French, Dutch and more</td><td><a href="https://www.valthorens.com/en/commerce-service/oxyski-ecole-de-ski-et-snowboard/" target="_blank" rel="noopener noreferrer">See the lessons</a></td></tr>
-  <tr><th scope="row"><span translate="no">Ski Cool</span><small>International ski school</small></th><td data-l="Children">Group lessons from 5 years, private lessons from 3</td><td data-l="Group size">At most 8</td><td data-l="Languages">English, German, French, Spanish and more</td><td><a href="https://www.valthorens.com/en/commerce-service/ski-cool-ecole-internationale-de-ski-et-snowboard/" target="_blank" rel="noopener noreferrer">See the lessons</a></td></tr>
-  </tbody>
+  <tbody id="d-schools"></tbody>
  </table>
 </div></section>
 
@@ -558,7 +539,7 @@ footer a,footer .fold>summary{color:#fff}footer .fold>summary::after{background:
  <h2>Stay in Val Thorens</h2>
  <p>Compare the bedrooms, the walk to the slopes and what the price includes.</p>
  <a class="btn" href="https://en.ski-france.com/ski-area-3-vallees/val-thorens/">See places to stay</a>
- <div class="others"><h3>Other recommendations from us</h3><ul><li><a href="https://en.ski-france.com/ski-area-3-vallees/les-menuires/">Les Menuires</a></li><li><a href="https://en.ski-france.com/ski-area-3-vallees/meribel/">Méribel</a></li><li><a href="https://en.ski-france.com/ski-area-3-vallees/courchevel-1850/">Courchevel 1850</a></li><li><a href="https://en.ski-france.com/ski-area-3-vallees/">All Three Valleys resorts</a></li></ul></div>
+ <div class="others"><h3>Other recommendations from us</h3><ul id="d-others"></ul></div>
 </div></section>
 </main>
 
@@ -571,14 +552,7 @@ footer a,footer .fold>summary{color:#fff}footer .fold>summary::after{background:
   <div><h3>From the resort</h3><ul><li><a href="https://www.valthorens.com/en/meteo/" target="_blank" rel="noopener noreferrer">Resort weather</a></li><li><a href="https://www.valthorens.com/en/infos-neige/" target="_blank" rel="noopener noreferrer">Snow report</a></li><li><a href="https://www.les3vallees.com/en/live/lifts-and-trails-opening/val-thorens" target="_blank" rel="noopener noreferrer">Live openings</a></li><li><a href="https://www.valthorens.com/en/webcams/" target="_blank" rel="noopener noreferrer">All webcams</a></li></ul></div>
  </div>
  <div class="legal"><p>Thesis prototype, version 8. This is not the live ski-france.com website.</p>
- <details class="fold" style="margin-top:8px"><summary>Sources and photo credits</summary><ul>
-  <li>Forecast and usual temperatures: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>, for 2,300 m. Usual values are medians of the weekly averages in winters 2016/17 to 2025/26.</li>
-  <li>Snow report, slopes and lifts: <a href="https://www.valthorens.com/en/infos-neige/" target="_blank" rel="noopener noreferrer">Val Thorens snow report</a>, stored on the date shown. It does not update by itself. New snow: read from the ruler on the resort’s Snowcam.</li>
-  <li>Ski schools: <a href="https://www.valthorens.com/en/ski/ecoles/" target="_blank" rel="noopener noreferrer">Val Thorens website</a>, 22 December 2026.</li>
-  <li>Season dates: <a href="https://www.valthorens.com/en/ski/ouverture/" target="_blank" rel="noopener noreferrer">Val Thorens season page</a>, checked 22 December 2026.</li>
-  <li>Webcams: <a href="https://www.valthorens.com/en/webcams/" target="_blank" rel="noopener noreferrer">Val Thorens webcams</a>. Live map: <a href="https://m.itinemap.com/fr/les-3-vallees?zone=86" target="_blank" rel="noopener noreferrer">Les 3 Vallées</a>.</li>
-  <li>Height, slopes and season: <a href="https://ski.valthorens.com/en/val-thorens/" target="_blank" rel="noopener noreferrer">Val Thorens ski site</a>. Places by the slopes: <a href="https://www.les3vallees.com/en/guide/ski-in-ski-out-accommodation" target="_blank" rel="noopener noreferrer">Les 3 Vallées</a>.</li>
-  <li>Pass prices, discounts and village facts: ski-france.com, 22 December 2026.</li>
+ <details class="fold" style="margin-top:8px"><summary>Sources and photo credits</summary><ul id="d-sources">
   <li>Cime Caron photo: <a href="https://commons.wikimedia.org/wiki/File:Cime_de_Caron_depuis_Sommet_de_Rosa%C3%ABl_en_hiver_(f%C3%A9vrier_2024).JPG" target="_blank" rel="noopener noreferrer">Florian Pépellin</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, resized.</li>
  </ul></details>
  </div>
@@ -598,7 +572,6 @@ const DE={"Thesis prototype, not the real ski-france.com website.":"Prototyp ein
  "Language": "Sprache",
  "Places to stay": "Unterkünfte",
  "My week": "Meine Woche",
- "Stay at 2,300 m in Les 3 Vallées and ski straight from the village.": "Wohnen auf 2.300 m in Les 3 Vallées und direkt vom Ort auf die Piste.",
  "Plan your week": "Woche planen",
  "You already have a booking? Here you can plan your week.": "Sie haben schon gebucht? Hier können Sie Ihre Woche planen.",
  "Booking number": "Buchungsnummer",
@@ -646,39 +619,18 @@ const DE={"Thesis prototype, not the real ski-france.com website.":"Prototyp ein
  "Group size": "Gruppengröße",
  "Languages": "Sprachen",
  "Book": "Buchen",
- "From 3 years, group lessons from 5": "Ab 3 Jahren, Gruppenkurse ab 5",
- "Ask the school": "Bei der Skischule erfragen",
- "English, French": "Englisch, Französisch",
- "More than 15": "Mehr als 15",
- "English, German, French, Dutch and more": "Englisch, Deutsch, Französisch, Niederländisch und mehr",
- "English, German, French, Spanish and more": "Englisch, Deutsch, Französisch, Spanisch und mehr",
  "Val Thorens below its snow-covered slopes": "Val Thorens unterhalb der verschneiten Pisten",
  "ski school": "Skischule",
  "2,300 m": "2.300 m",
- "1,850 m": "1.850 m",
- "1,450 m": "1.450 m",
  "Local slopes": "Pisten vor Ort",
- "More than 120 km": "Mehr als 120 km",
  "First days on skis": "Die ersten Tage auf Ski",
- "Two beginner areas, five free lifts": "Zwei Anfängerbereiche, fünf kostenlose Lifte",
- "A beginner slope closed to snowboards": "Eine Anfängerpiste ohne Snowboards",
  "Childcare": "Kinderbetreuung",
- "From 18 months, ski kindergarten from 3 years": "Ab 18 Monaten, Skikindergarten ab 3 Jahren",
- "From 3 months": "Ab 3 Monaten",
- "Wooden chalets among pine trees": "Holzchalets zwischen Nadelbäumen",
- "Exclusive and expensive": "Exklusiv und teuer",
  "Things to do without skis": "Aktivitäten ohne Ski",
  "All winter activities": "Alle Winteraktivitäten",
- "Cosmojet sledge run": "Rodelbahn Cosmojet",
- "Free to cancel or change before arrival.": "Vor der Anreise kostenlos stornieren oder ändern.",
- "No deposit.": "Keine Anzahlung.",
  "Prices for six days": "Preise für sechs Tage",
  "Six days": "Sechs Tage",
- "About 150 km of slopes": "Rund 150 km Pisten",
- "Adults 18–74": "Erwachsene 18–74",
  "One adult fewer": "Ein Erwachsener weniger",
  "One adult more": "Ein Erwachsener mehr",
- "Children 5–17": "Kinder 5–17",
  "One child fewer": "Ein Kind weniger",
  "One child more": "Ein Kind mehr",
  "Choose your ski pass": "Skipass auswählen",
@@ -696,26 +648,10 @@ const DE={"Thesis prototype, not the real ski-france.com website.":"Prototyp ein
  "Live openings": "Lifte und Pisten live",
  "All webcams": "Alle Webcams",
  "Sources and photo credits": "Quellen und Bildnachweise",
- "Forecast and usual temperatures:": "Vorhersage und übliche Temperaturen:",
- ", for 2,300 m. Usual values are medians of the weekly averages in winters 2016/17 to 2025/26.": ", für 2.300 m. Übliche Werte sind Mediane der Winter 2016/17 bis 2025/26.",
- "Snow report, slopes and lifts:": "Schneebericht, Pisten und Lifte:",
- "Val Thorens snow report": "Schneebericht Val Thorens",
- ", stored on the date shown. It does not update by itself. New snow: read from the ruler on the resort’s Snowcam.": ", gespeichert am angezeigten Tag. Er aktualisiert sich nicht von selbst. Neuschnee: abgelesen an der Messlatte der Snowcam.",
- "Ski schools:": "Skischulen:",
- "Val Thorens website": "Website von Val Thorens",
- ", 22 December 2026.": ", 22. Dezember 2026.",
- "Season dates:": "Saisonzeiten:",
- "Val Thorens season page": "Saisonseite von Val Thorens",
- ", checked 22 December 2026.": ", geprüft am 22. Dezember 2026.",
  "Webcams:": "Webcams:",
- "Val Thorens webcams": "Webcams von Val Thorens",
- ". Live map:": ". Live-Karte:",
- "Pass prices, discounts and village facts: ski-france.com, 22 December 2026.": "Skipasspreise, Rabatte und Angaben zu den Orten: ski-france.com, 22. Dezember 2026.",
  "Cime Caron photo:": "Foto der Cime Caron:",
  ", resized.": ", verkleinert.",
  "See stays": "Unterkünfte",
- "Adult, 18–74": "Erwachsene, 18–74",
- "Child, 5–17": "Kind, 5–17",
  "Family of {n}": "Familie mit {n} Personen",
  "{n} adult": "{n} Erwachsener",
  "{n} adults": "{n} Erwachsene",
@@ -725,9 +661,6 @@ const DE={"Thesis prototype, not the real ski-france.com website.":"Prototyp ein
  "{n} guests": "{n} Gäste",
  "{n} single pass": "{n} Einzelpass",
  "{n} single passes": "{n} Einzelpässe",
- "About 600 km of slopes": "Rund 600 km Pisten",
- "The full area closes on 18 April": "Das ganze Gebiet schließt am 18. April",
- "390 places to stay": "390 Unterkünfte",
  "No booking matches this number and surname.": "Zu dieser Nummer und diesem Nachnamen gibt es keine Buchung.",
  "Too many tries. Please wait ten minutes.": "Zu viele Versuche. Bitte warten Sie zehn Minuten.",
  "The booking system is not answering. Please try again in a few minutes.": "Das Buchungssystem antwortet nicht. Bitte versuchen Sie es in ein paar Minuten noch einmal.",
@@ -788,38 +721,10 @@ const DE={"Thesis prototype, not the real ski-france.com website.":"Prototyp ein
  "The forecast is not available right now.": "Die Vorhersage ist im Moment nicht verfügbar.",
  "The forecast is not available right now.": "Starten Sie die Seite mit Launch.cmd, um Vorhersage und Schneebericht zu sehen.",
  "Cime Caron": "Cime Caron",
- "Village centre": "Ortsmitte",
- "La Bee": "La Bee",
  "3 Vallées": "3 Vallées",
- "Funitel Thorens": "Funitel Thorens",
- "Boismint": "Boismint",
- "Boismint area": "Gebiet Boismint",
- "Lac Blanc": "Lac Blanc",
- "Prosneige": "Prosneige",
  "Ski school": "Skischule",
- "La Maison": "La Maison",
  "Snowcam": "Snowcam",
- "Plan Bouchet": "Plan Bouchet",
  "Orelle": "Orelle",
- "Pointe du Bouchet": "Pointe du Bouchet",
- "Beginner area": "Anfängerbereich",
- "Beside the village, next to the free lifts.": "Direkt am Ort, neben den kostenlosen Liften.",
- "Flocon and Combe de Thorens": "Flocon und Combe de Thorens",
- "Green slopes back towards the village.": "Grüne Pisten zurück in den Ort.",
- "2 Combes": "2 Combes",
- "A longer green from the top of the Cascades chairlift.": "Längere grüne Piste ab der Bergstation des Sessellifts Cascades.",
- "Blanchot and Tétras": "Blanchot und Tétras",
- "Sunny blues, almost 1,000 m of descent when linked. Boismint chairlift, best in the morning.": "Sonnige blaue Pisten, zusammen fast 1.000 Höhenmeter. Sessellift Boismint, am schönsten am Vormittag.",
- "Christine": "Christine",
- "A long, scenic red of about 700 m descent. Péclet lift, best on rested legs.": "Lange rote Piste mit Aussicht und rund 700 Höhenmetern. Lift Péclet, am besten mit frischen Beinen.",
- "Mauriennaise": "Mauriennaise",
- "A long red down into Orelle with a wide valley view. Grand Fond lift. Leave time for the lifts back.": "Lange rote Piste hinunter nach Orelle mit weitem Blick ins Tal. Lift Grand Fond. Planen Sie Zeit für die Rückfahrt ein.",
- "Boismint and Plan de l’Eau": "Boismint und Plan de l’Eau",
- "Two linked reds, open at the top, with a long way down. Boismint area.": "Zwei verbundene rote Pisten, oben offen, mit langer Abfahrt. Gebiet Boismint.",
- "Goitschel": "Goitschel",
- "A steep black below Col de la Chambre. Go in good visibility.": "Steile schwarze Piste unterhalb des Col de la Chambre. Nur bei guter Sicht.",
- "Combe de Caron": "Combe de Caron",
- "The best-known black, from the Cime Caron cable car. Advanced skiers only.": "Die bekannteste schwarze Piste, ab der Seilbahn Cime Caron. Nur für sehr gute Skifahrer.",
  "Thesis prototype. Dashed boxes stand for what the real page already shows.": "Prototyp einer Bachelorarbeit. Gestrichelte Felder stehen für Inhalte, die es auf der echten Seite schon gibt.",
  "Example apartment in Val Thorens": "Beispielwohnung in Val Thorens",
  "Apartment photos": "Fotos der Wohnung",
@@ -831,12 +736,7 @@ const DE={"Thesis prototype, not the real ski-france.com website.":"Prototyp ein
  "See which slopes are open": "Offene Pisten ansehen",
  "Travelling later? See the usual temperatures": "Sie reisen später? Übliche Temperaturen ansehen",
  "Your ski pass costs less with us": "Ihr Skipass kostet bei uns weniger",
- "€10 off each adult or child pass": "10 € Rabatt pro Erwachsenem oder Kind",
- "€20 to €50 off a family pass": "20 bis 50 € Rabatt auf einen Familienpass",
- "Free to cancel or change before arrival": "Vor der Anreise kostenlos stornieren oder ändern",
- "No deposit, you pay with the rest of your booking": "Keine Anzahlung, Sie zahlen mit dem Rest der Buchung",
  "Open-Meteo forecast for 2,300 m": "Vorhersage von Open-Meteo für 2.300 m",
- "Snow depth from the official resort report, not live. Six-day pass offer checked on 22 December 2026.": "Schneehöhe aus dem offiziellen Bericht des Skiorts, nicht live. Angebot für Sechs-Tage-Pässe, geprüft am 22. Dezember 2026.",
  "Rooms, beds and equipment": "Zimmer, Betten und Ausstattung",
  "Prices and booking": "Preise und Buchung",
  "Extras, check-in and address": "Extras, Check-in und Adresse",
@@ -846,64 +746,23 @@ const DE={"Thesis prototype, not the real ski-france.com website.":"Prototyp ein
  "yesterday": "gestern",
  "{n} days ago": "vor {n} Tagen",
  "Why Val Thorens?": "Warum Val Thorens?",
- "92 slopes": "92 Pisten",
- "Easy forest slopes": "Leichte Waldpisten",
- "Nursery and ski kindergarten": "Kinderkrippe und Skikindergarten",
- "High up, lively in the evening": "Hoch gelegen, abends lebhaft",
- "Sunny family village": "Sonniger Familienort",
  "Show tips": "Tipps anzeigen",
  "Hide tips": "Tipps ausblenden",
- "From 3 years": "Ab 3 Jahren",
  "Compare the bedrooms, the walk to the slopes and what the price includes.": "Vergleichen Sie die Schlafzimmer, den Weg zur Piste und was der Preis enthält.",
  "See places to stay": "Unterkünfte ansehen",
- "Height, slopes and season:": "Höhe, Pisten und Saison:",
- "Val Thorens ski site": "Ski-Website von Val Thorens",
- ". Places by the slopes:": ". Unterkünfte an der Piste:",
  "Days without a symbol show usual values.": "Tage ohne Symbol zeigen übliche Werte.",
  "Usual values, with snow on about {n} of {m} days. The forecast starts on {x}.": "Übliche Werte, mit Schnee an etwa {n} von {m} Tagen. Die Vorhersage beginnt am {x}.",
  "last snowfall": "letzter Schneefall",
  "Avalanche risk": "Lawinengefahr",
- "Europe’s highest ski resort has been named the World’s Best Ski Resort eleven times, most recently in November 2026.": "Der höchstgelegene Skiort Europas wurde elfmal als „World’s Best Ski Resort“ ausgezeichnet, zuletzt im November 2026.",
- "Snow from November to May": "Schnee von November bis Mai",
- "The village lies at 2,300 m, and almost all slopes are above 2,000 m. Six glaciers rise above the resort. This winter you can ski from 21 November to 2 May.": "Der Ort liegt auf 2.300 m, fast alle Pisten liegen über 2.000 m. Über dem Ort ragen sechs Gletscher auf. In diesem Winter können Sie vom 21. November bis 2. Mai Ski fahren.",
- "Skiing from the door": "Mit Ski bis vor die Tür",
- "Most places to stay are right by the slopes. In winter, cars stay in the car parks and free shuttles run through the village.": "Die meisten Unterkünfte liegen direkt an der Piste. Im Winter bleiben Autos auf den Parkplätzen, und kostenlose Busse fahren durch den Ort.",
- "Slopes for every level": "Pisten für jedes Können",
- "The view from Cime Caron": "Die Aussicht von der Cime Caron",
- "A cable car takes you up to 3,200 m. From the top you can see more than 1,000 peaks.": "Eine Seilbahn bringt Sie auf 3.200 m. Von oben sehen Sie mehr als 1.000 Gipfel.",
  "Usual temperatures": "Übliche Temperaturen",
  "By day and at night, in the village": "Am Tag und in der Nacht, im Ort",
- "January": "Januar",
- "February": "Februar",
- "March": "März",
- "April": "April",
- "Beginner area, four free lifts": "Anfängerbereich, vier kostenlose Lifte",
  "Enlarge": "Vergrößern",
  "Your booking": "Ihre Buchung",
  "Thesis prototype, version 8. This is not the live ski-france.com website.": "Prototyp einer Bachelorarbeit, Version 8. Dies ist nicht die echte Website ski-france.com.",
  "Close": "Schließen",
- "Beginners start on four free moving carpets. Good skiers have about 150 km of slopes with Orelle, and about 600 km in Les 3 Vallées.": "Anfänger starten auf vier kostenlosen Förderbändern. Geübte haben mit Orelle rund 150 km Pisten und in Les 3 Vallées rund 600 km.",
  "Official resort weather": "Offizielles Wetter des Skiorts",
  "Forecast for the village at 2,300 m,": "Vorhersage für den Ort auf 2.300 m,",
- "Before you book, ask where your group meets and which ski pass the lessons need.": "Fragen Sie vor der Buchung nach dem Treffpunkt und welchen Skipass Sie für den Kurs brauchen.",
- "French Ski School": "Französische Skischule",
  "See the lessons": "Kurse ansehen",
- "Formerly Prosneige": "Früher Prosneige",
- "From 3 years, in its own snow garden": "Ab 3 Jahren, im eigenen Schneegarten",
- "At most 6 for the youngest children": "Höchstens 6 bei den jüngsten Kindern",
- "Also called Oxygène": "Auch Oxygène genannt",
- "Group lessons from 5 years": "Gruppenkurse ab 5 Jahren",
- "At most 8, or 6 for beginner children": "Höchstens 8, bei Kindern ohne Vorkenntnisse 6",
- "International ski school": "Internationale Skischule",
- "Group lessons from 5 years, private lessons from 3": "Gruppenkurse ab 5 Jahren, Privatkurse ab 3",
- "At most 8": "Höchstens 8",
- "Choose a story at the top of Cime Caron. Use a tablet to find clues and solve puzzles together.": "Wählen Sie oben auf der Cime Caron eine Geschichte. Mit dem Tablet finden Sie Hinweise und lösen gemeinsam Rätsel.",
- "Explore the adventures": "Abenteuer entdecken",
- "Follow the bends of a marked run for more than five kilometres. Check the age rules for riding together.": "Mehr als fünf Kilometer auf einer markierten Bahn mit vielen Kurven. Prüfen Sie die Altersregeln für gemeinsames Rodeln.",
- "Plan a sledge run": "Rodeln planen",
- "Swap ski boots for a swimsuit at the indoor pool, or see which sports spaces are free.": "Tauschen Sie die Skischuhe gegen Badesachen im Hallenbad oder schauen Sie, welche Sportflächen frei sind.",
- "See facilities and times": "Angebot und Zeiten ansehen",
- "Our discount is already in every price: €10 per adult or child, €20 to €50 per family. Prices for the week of 26 December, checked on 22 December 2026. A family pass covers up to 2 adults with their children aged 5–17.": "Unser Rabatt ist in jedem Preis enthalten: 10 € pro Erwachsenem oder Kind, 20 bis 50 € pro Familie. Preise für die Woche ab dem 26. Dezember, geprüft am 22. Dezember 2026. Ein Familienpass gilt für bis zu 2 Erwachsene mit ihren Kindern von 5 bis 17 Jahren.",
  "Staying around Val Thorens and Orelle? The local pass is enough. Les 3 Vallées costs {x} more for this group and also takes you to Les Menuires, Méribel and Courchevel.": "Sie bleiben rund um Val Thorens und Orelle? Dann reicht der lokale Skipass. Les 3 Vallées kostet für diese Gruppe {x} mehr und gilt auch in Les Menuires, Méribel und Courchevel.",
  "New snow, read from the Snowcam ruler on {x}": "Neuschnee, abgelesen an der Snowcam am {x}",
  "Last snowfall": "Letzter Schneefall",
@@ -917,12 +776,22 @@ const DE={"Thesis prototype, not the real ski-france.com website.":"Prototyp ein
  "Higher than its neighbours": "Höher als seine Nachbarorte",
  "Four villages in Les 3 Vallées": "Vier Orte in Les 3 Vallées",
  "places to stay": "Unterkünfte",
- "815 places to stay": "815 Unterkünfte",
- "121 places to stay": "121 Unterkünfte",
- "19 places to stay": "19 Unterkünfte",
  "Fresh": "Neuschnee",
- "Fresh snow": "Neuschnee"
+ "Fresh snow": "Neuschnee",
+ "About {n} km of slopes": "Rund {n} km Pisten",
+ "Adults {a}–{b}": "Erwachsene {a}–{b}",
+ "Children {a}–{b}": "Kinder {a}–{b}",
+ "Adult, {a}–{b}": "Erwachsene, {a}–{b}",
+ "Child, {a}–{b}": "Kind, {a}–{b}",
+ "The full area closes on {x}": "Das ganze Gebiet schließt am {x}",
+ "Our discount is already in every price: €{a} per adult or child, €{b} to €{c} per family. Prices for the week of {x}, checked on {y}. A family pass covers up to {n} adults with their children aged {d}–{e}.": "Unser Rabatt ist in jedem Preis enthalten: {a} € pro Erwachsenem oder Kind, {b} bis {c} € pro Familie. Preise für die Woche ab dem {x}, geprüft am {y}. Ein Familienpass gilt für bis zu {n} Erwachsene mit ihren Kindern von {d} bis {e} Jahren.",
+ "€{a} off each adult or child pass": "{a} € Rabatt pro Erwachsenem oder Kind",
+ "€{a} to €{b} off a family pass": "{a} bis {b} € Rabatt auf einen Familienpass",
+ "Snow depth from the official resort report, not live. Six-day pass offer checked on {x}.": "Schneehöhe aus dem offiziellen Bericht des Skiorts, nicht live. Angebot für Sechs-Tage-Pässe, geprüft am {x}.",
+ "{n} places to stay": "{n} Unterkünfte"
 }
+// Everything that is information comes from guide.sqlite. The server puts the tables here each time the page opens.
+const DATA={"sources":[{"id":"open-meteo","topic_en":"Forecast and usual temperatures","topic_de":"Vorhersage und übliche Temperaturen","name_en":"Open-Meteo","name_de":"Open-Meteo","url":"https://open-meteo.com/","note_en":"for 2,300 m. Usual values are medians of the weekly averages in winters 2016/17 to 2025/26","note_de":"für 2.300 m. Übliche Werte sind Mediane der Winter 2016/17 bis 2025/26","checked_on":null},{"id":"snow-report","topic_en":"Snow report, slopes and lifts","topic_de":"Schneebericht, Pisten und Lifte","name_en":"Val Thorens snow report","name_de":"Schneebericht Val Thorens","url":"https://www.valthorens.com/en/infos-neige/","note_en":"stored on the date shown. It does not update by itself. New snow: read from the ruler on the resort’s Snowcam","note_de":"gespeichert am angezeigten Tag. Er aktualisiert sich nicht von selbst. Neuschnee: abgelesen an der Messlatte der Snowcam","checked_on":null},{"id":"schools","topic_en":"Ski schools","topic_de":"Skischulen","name_en":"Val Thorens website","name_de":"Website von Val Thorens","url":"https://www.valthorens.com/en/ski/ecoles/","note_en":null,"note_de":null,"checked_on":"2026-12-22"},{"id":"activities","topic_en":"Things to do","topic_de":"Aktivitäten","name_en":"Val Thorens website","name_de":"Website von Val Thorens","url":"https://www.valthorens.com/en/decouvrir/hiver/","note_en":null,"note_de":null,"checked_on":"2026-12-22"},{"id":"season","topic_en":"Season dates","topic_de":"Saisonzeiten","name_en":"Val Thorens season page","name_de":"Saisonseite von Val Thorens","url":"https://www.valthorens.com/en/ski/ouverture/","note_en":null,"note_de":null,"checked_on":"2026-12-22"},{"id":"webcams","topic_en":"Webcams","topic_de":"Webcams","name_en":"Val Thorens webcams","name_de":"Webcams von Val Thorens","url":"https://www.valthorens.com/en/webcams/","note_en":null,"note_de":null,"checked_on":null},{"id":"live-map","topic_en":"Live map","topic_de":"Live-Karte","name_en":"Les 3 Vallées","name_de":"Les 3 Vallées","url":"https://m.itinemap.com/fr/les-3-vallees?zone=86","note_en":null,"note_de":null,"checked_on":null},{"id":"piste-map","topic_en":"Map numbers and descriptions","topic_de":"Nummern und Beschreibungen auf der Karte","name_en":"Val Thorens piste maps","name_de":"Pistenpläne von Val Thorens","url":"https://www.valthorens.com/en/ski/plan/","note_en":null,"note_de":null,"checked_on":null},{"id":"ski-site","topic_en":"Height and slopes","topic_de":"Höhe und Pisten","name_en":"Val Thorens ski site","name_de":"Ski-Website von Val Thorens","url":"https://ski.valthorens.com/en/val-thorens/","note_en":null,"note_de":null,"checked_on":"2026-12-22"},{"id":"village","topic_en":"Glaciers, parking, shuttles and Cime Caron","topic_de":"Gletscher, Parken, Busse und Cime Caron","name_en":"Val Thorens website","name_de":"Website von Val Thorens","url":"https://www.valthorens.com/en/decouvrir/la-station-val-thorens/","note_en":null,"note_de":null,"checked_on":"2026-12-22"},{"id":"beginners","topic_en":"Beginner lifts","topic_de":"Anfängerlifte","name_en":"Val Thorens website","name_de":"Website von Val Thorens","url":"https://www.valthorens.com/en/ski/debutants/","note_en":null,"note_de":null,"checked_on":"2026-12-22"},{"id":"ski-in","topic_en":"Places by the slopes","topic_de":"Unterkünfte an der Piste","name_en":"Les 3 Vallées","name_de":"Les 3 Vallées","url":"https://www.les3vallees.com/en/guide/ski-in-ski-out-accommodation","note_en":null,"note_de":null,"checked_on":"2026-12-22"},{"id":"award","topic_en":"World’s Best Ski Resort","topic_de":"World’s Best Ski Resort","name_en":"Travel Tomorrow","name_de":"Travel Tomorrow","url":"https://traveltomorrow.com/france-takes-worlds-best-ski-resort-again-but-switzerland-dominates-2026-world-ski-awards/","note_en":null,"note_de":null,"checked_on":"2026-12-22"},{"id":"ski-france","topic_en":"Pass prices, discounts and village facts","topic_de":"Skipasspreise, Rabatte und Angaben zu den Orten","name_en":"ski-france.com","name_de":"ski-france.com","url":"https://en.ski-france.com/ski-area-3-vallees/val-thorens/","note_en":null,"note_de":null,"checked_on":"2026-12-22"}],"ski_areas":[{"id":"local","name":"Val Thorens-Orelle","km":150,"opens":"2026-11-21","closes":"2027-05-02","source":"season"},{"id":"full","name":"Les 3 Vallées","km":600,"opens":null,"closes":"2027-04-18","source":"season"}],"pass_prices":[{"area":"local","category":"adult","people":1,"days":6,"price_eur":357.5,"discount_eur":10,"age_from":18,"age_to":74,"max_adults":null,"week_from":"2026-12-26","source":"ski-france"},{"area":"local","category":"child","people":1,"days":6,"price_eur":291,"discount_eur":10,"age_from":5,"age_to":17,"max_adults":null,"week_from":"2026-12-26","source":"ski-france"},{"area":"local","category":"family","people":3,"days":6,"price_eur":883,"discount_eur":20,"age_from":5,"age_to":17,"max_adults":2,"week_from":"2026-12-26","source":"ski-france"},{"area":"local","category":"family","people":4,"days":6,"price_eur":1174,"discount_eur":30,"age_from":5,"age_to":17,"max_adults":2,"week_from":"2026-12-26","source":"ski-france"},{"area":"local","category":"family","people":5,"days":6,"price_eur":1465,"discount_eur":40,"age_from":5,"age_to":17,"max_adults":2,"week_from":"2026-12-26","source":"ski-france"},{"area":"local","category":"family","people":6,"days":6,"price_eur":1756,"discount_eur":50,"age_from":5,"age_to":17,"max_adults":2,"week_from":"2026-12-26","source":"ski-france"},{"area":"full","category":"adult","people":1,"days":6,"price_eur":411,"discount_eur":10,"age_from":18,"age_to":74,"max_adults":null,"week_from":"2026-12-26","source":"ski-france"},{"area":"full","category":"child","people":1,"days":6,"price_eur":335,"discount_eur":10,"age_from":5,"age_to":17,"max_adults":null,"week_from":"2026-12-26","source":"ski-france"},{"area":"full","category":"family","people":3,"days":6,"price_eur":1005,"discount_eur":30,"age_from":5,"age_to":17,"max_adults":2,"week_from":"2026-12-26","source":"ski-france"},{"area":"full","category":"family","people":4,"days":6,"price_eur":1350,"discount_eur":30,"age_from":5,"age_to":17,"max_adults":2,"week_from":"2026-12-26","source":"ski-france"},{"area":"full","category":"family","people":5,"days":6,"price_eur":1685,"discount_eur":40,"age_from":5,"age_to":17,"max_adults":2,"week_from":"2026-12-26","source":"ski-france"},{"area":"full","category":"family","people":6,"days":6,"price_eur":2020,"discount_eur":50,"age_from":5,"age_to":17,"max_adults":2,"week_from":"2026-12-26","source":"ski-france"}],"villages":[{"id":"val-thorens","name":"Val Thorens","height_m":2300,"mood_en":"High up, lively in the evening","mood_de":"Hoch gelegen, abends lebhaft","slopes_en":"140 km","slopes_de":"140 km","beginners_en":"Beginner area, four free lifts","beginners_de":"Anfängerbereich, vier kostenlose Lifte","childcare_en":"From 18 months, ski kindergarten from 3 years","childcare_de":"Ab 18 Monaten, Skikindergarten ab 3 Jahren","stays":390,"url":"https://en.ski-france.com/ski-area-3-vallees/val-thorens/","source":"ski-france"},{"id":"les-menuires","name":"Les Menuires","height_m":1850,"mood_en":"Sunny family village","mood_de":"Sonniger Familienort","slopes_en":"More than 120 km","slopes_de":"Mehr als 120 km","beginners_en":"Two beginner areas, five free lifts","beginners_de":"Zwei Anfängerbereiche, fünf kostenlose Lifte","childcare_en":"From 3 months","childcare_de":"Ab 3 Monaten","stays":815,"url":"https://en.ski-france.com/ski-area-3-vallees/les-menuires/","source":"ski-france"},{"id":"meribel","name":"Méribel","height_m":1450,"mood_en":"Wooden chalets among pine trees","mood_de":"Holzchalets zwischen Nadelbäumen","slopes_en":"120 km","slopes_de":"120 km","beginners_en":"A beginner slope closed to snowboards","beginners_de":"Eine Anfängerpiste ohne Snowboards","childcare_en":"Nursery and ski kindergarten","childcare_de":"Kinderkrippe und Skikindergarten","stays":121,"url":"https://en.ski-france.com/ski-area-3-vallees/meribel/","source":"ski-france"},{"id":"courchevel-1850","name":"Courchevel 1850","height_m":1850,"mood_en":"Exclusive and expensive","mood_de":"Exklusiv und teuer","slopes_en":"92 slopes","slopes_de":"92 Pisten","beginners_en":"Easy forest slopes","beginners_de":"Leichte Waldpisten","childcare_en":"Nursery and ski kindergarten","childcare_de":"Kinderkrippe und Skikindergarten","stays":19,"url":"https://en.ski-france.com/ski-area-3-vallees/courchevel-1850/","source":"ski-france"}],"ski_schools":[{"id":"esf","name":"ESF","note_en":"French Ski School","note_de":"Französische Skischule","children_en":"From 3 years, group lessons from 5","children_de":"Ab 3 Jahren, Gruppenkurse ab 5","group_size_en":"Ask the school","group_size_de":"Bei der Skischule erfragen","languages_en":"English, French","languages_de":"Englisch, Französisch","url":"https://www.valthorens.com/en/commerce-service/ecole-du-ski-francais-esf/","source":"schools"},{"id":"audacius","name":"Audacius","note_en":"Formerly Prosneige","note_de":"Früher Prosneige","children_en":"From 3 years, in its own snow garden","children_de":"Ab 3 Jahren, im eigenen Schneegarten","group_size_en":"At most 6 for the youngest children","group_size_de":"Höchstens 6 bei den jüngsten Kindern","languages_en":"More than 15","languages_de":"Mehr als 15","url":"https://www.valthorens.com/en/commerce-service/ecole-de-ski-et-snowboard-audacius/","source":"schools"},{"id":"oxyski","name":"Oxyski","note_en":"Also called Oxygène","note_de":"Auch Oxygène genannt","children_en":"Group lessons from 5 years","children_de":"Gruppenkurse ab 5 Jahren","group_size_en":"At most 8, or 6 for beginner children","group_size_de":"Höchstens 8, bei Kindern ohne Vorkenntnisse 6","languages_en":"English, German, French, Dutch and more","languages_de":"Englisch, Deutsch, Französisch, Niederländisch und mehr","url":"https://www.valthorens.com/en/commerce-service/oxyski-ecole-de-ski-et-snowboard/","source":"schools"},{"id":"ski-cool","name":"Ski Cool","note_en":"International ski school","note_de":"Internationale Skischule","children_en":"Group lessons from 5 years, private lessons from 3","children_de":"Gruppenkurse ab 5 Jahren, Privatkurse ab 3","group_size_en":"At most 8","group_size_de":"Höchstens 8","languages_en":"English, German, French, Spanish and more","languages_de":"Englisch, Deutsch, Französisch, Spanisch und mehr","url":"https://www.valthorens.com/en/commerce-service/ski-cool-ecole-internationale-de-ski-et-snowboard/","source":"schools"}],"webcams":[{"id":"cime-caron","name_en":"Cime Caron","name_de":"Cime Caron","player_url":"https://www.skaping.com/val-thorens/cime-caron","picture_url":"https://api.skaping.com/QzlPb-9TgDQ-UcTxH-xv8KW/media/latest/large.jpg","source":"webcams"},{"id":"village-centre","name_en":"Village centre","name_de":"Ortsmitte","player_url":"https://www.skaping.com/valthorens/station","picture_url":"https://api.skaping.com/tHCTk-f4ZXm-e4NYt-ZfRkr/media/latest/mini.jpg","source":"webcams"},{"id":"la-bee","name_en":"La Bee","name_de":"La Bee","player_url":"https://www.skaping.com/val-thorens/tyrolienne-la-bee","picture_url":"https://api.skaping.com/3hF6T-pqbOx-AFvLe-dpMgD/media/latest/mini.jpg","source":"webcams"},{"id":"3-vallees","name_en":"3 Vallées","name_de":"3 Vallées","player_url":"https://www.skaping.com/valthorens/3vallees","picture_url":"https://api.skaping.com/4sJn-4879-A5wg-RWfm-8RKG/media/latest/mini.jpg","source":"webcams"},{"id":"funitel-thorens","name_en":"Funitel Thorens","name_de":"Funitel Thorens","player_url":"https://www.skaping.com/valthorens/funitelthorens","picture_url":"https://api.skaping.com/Iz0R-K010-VJyC-XPp2-5OrM/media/latest/mini.jpg","source":"webcams"},{"id":"boismint","name_en":"Boismint","name_de":"Boismint","player_url":"https://www.skaping.com/valthorens/boismint","picture_url":"https://api.skaping.com/I1rwn-sAA3s-Qcsnp-IwOmx/media/latest/mini.jpg","source":"webcams"},{"id":"lac-blanc","name_en":"Lac Blanc","name_de":"Lac Blanc","player_url":"https://www.skaping.com/valthorens/stade","picture_url":"https://api.skaping.com/hHWSy-HBjoG-tdsPH-6rEFl/media/latest/mini.jpg","source":"webcams"},{"id":"prosneige","name_en":"Prosneige","name_de":"Prosneige","player_url":"https://www.skaping.com/valthorens/prosneige","picture_url":"https://api.skaping.com/EdhD-J696-lZPd-i0xE-CqXk/media/latest/mini.jpg","source":"webcams"},{"id":"la-maison","name_en":"La Maison","name_de":"La Maison","player_url":"https://www.skaping.com/valthorens/lamaison","picture_url":"https://api.skaping.com/0qmB-W208-FhUp-eDJW-695z/media/latest/mini.jpg","source":"webcams"},{"id":"snowcam","name_en":"Snowcam","name_de":"Snowcam","player_url":"https://www.skaping.com/valthorens/snowcam/2026","picture_url":"https://api.skaping.com/BD4ji-ApOta-vCFvB-c0MRE/media/latest/mini.jpg","source":"webcams"},{"id":"plan-bouchet","name_en":"Plan Bouchet","name_de":"Plan Bouchet","player_url":"https://app.webcam-hd.com/orelle/sommet-orelle","picture_url":"https://www.trinum.com/ibox/FTPCam/mega_orelle_sommet-tc-orelle.jpg","source":"webcams"},{"id":"pointe-du-bouchet","name_en":"Pointe du Bouchet","name_de":"Pointe du Bouchet","player_url":"https://app.webcam-hd.com/orelle/tyrolienne","picture_url":"https://www.trinum.com/ibox/FTPCam/mega_val_thorens_tyrolienne.jpg","source":"webcams"}],"map_runs":[{"number":1,"name_en":"Beginner area","name_de":"Anfängerbereich","about_en":"Beside the village, next to the free lifts.","about_de":"Direkt am Ort, neben den kostenlosen Liften.","mark":"pink","x":905,"y":800,"slopes":"[\"Espace Débutant\"]","source":"piste-map"},{"number":2,"name_en":"Flocon and Combe de Thorens","name_de":"Flocon und Combe de Thorens","about_en":"Green slopes back towards the village.","about_de":"Grüne Pisten zurück in den Ort.","mark":"green","x":1000,"y":712,"slopes":"[\"Flocon\",\"Combe de Thorens\"]","source":"piste-map"},{"number":3,"name_en":"2 Combes","name_de":"2 Combes","about_en":"A longer green from the top of the Cascades chairlift.","about_de":"Längere grüne Piste ab der Bergstation des Sessellifts Cascades.","mark":"green","x":1055,"y":616,"slopes":"[\"2 Combes\"]","source":"piste-map"},{"number":4,"name_en":"Blanchot and Tétras","name_de":"Blanchot und Tétras","about_en":"Sunny blues, almost 1,000 m of descent when linked. Boismint chairlift, best in the morning.","about_de":"Sonnige blaue Pisten, zusammen fast 1.000 Höhenmeter. Sessellift Boismint, am schönsten am Vormittag.","mark":"bluer","x":1560,"y":890,"slopes":"[\"Blanchot\",\"Tétras\"]","source":"piste-map"},{"number":5,"name_en":"Christine","name_de":"Christine","about_en":"A long, scenic red of about 700 m descent. Péclet lift, best on rested legs.","about_de":"Lange rote Piste mit Aussicht und rund 700 Höhenmetern. Lift Péclet, am besten mit frischen Beinen.","mark":"redr","x":1095,"y":535,"slopes":"[\"Christine\"]","source":"piste-map"},{"number":6,"name_en":"Mauriennaise","name_de":"Mauriennaise","about_en":"A long red down into Orelle with a wide valley view. Grand Fond lift. Leave time for the lifts back.","about_de":"Lange rote Piste hinunter nach Orelle mit weitem Blick ins Tal. Lift Grand Fond. Planen Sie Zeit für die Rückfahrt ein.","mark":"redr","x":1758,"y":1390,"slopes":"[]","source":"piste-map"},{"number":7,"name_en":"Boismint and Plan de l’Eau","name_de":"Boismint und Plan de l’Eau","about_en":"Two linked reds, open at the top, with a long way down. Boismint area.","about_de":"Zwei verbundene rote Pisten, oben offen, mit langer Abfahrt. Gebiet Boismint.","mark":"redr","x":1500,"y":1010,"slopes":"[\"Boismint\",\"Plan de l’Eau\"]","source":"piste-map"},{"number":8,"name_en":"Goitschel","name_de":"Goitschel","about_en":"A steep black below Col de la Chambre. Go in good visibility.","about_de":"Steile schwarze Piste unterhalb des Col de la Chambre. Nur bei guter Sicht.","mark":"black","x":400,"y":650,"slopes":"[\"Marielle Goitschel\"]","source":"piste-map"},{"number":9,"name_en":"Combe de Caron","name_de":"Combe de Caron","about_en":"The best-known black, from the Cime Caron cable car. Advanced skiers only.","about_de":"Die bekannteste schwarze Piste, ab der Seilbahn Cime Caron. Nur für sehr gute Skifahrer.","mark":"black","x":1920,"y":490,"slopes":"[\"Combe de Caron\"]","source":"piste-map"}],"activity_cards":[{"number":1,"title_en":"Explor Games","title_de":"Explor Games","text_en":"Choose a story at the top of Cime Caron. Use a tablet to find clues and solve puzzles together.","text_de":"Wählen Sie oben auf der Cime Caron eine Geschichte. Mit dem Tablet finden Sie Hinweise und lösen gemeinsam Rätsel.","link_en":"Explore the adventures","link_de":"Abenteuer entdecken","url":"https://www.valthorens.com/en/activites/explor-games/","source":"activities"},{"number":2,"title_en":"Cosmojet sledge run","title_de":"Rodelbahn Cosmojet","text_en":"Follow the bends of a marked run for more than five kilometres. Check the age rules for riding together.","text_de":"Mehr als fünf Kilometer auf einer markierten Bahn mit vielen Kurven. Prüfen Sie die Altersregeln für gemeinsames Rodeln.","link_en":"Plan a sledge run","link_de":"Rodeln planen","url":"https://www.valthorens.com/en/activites/luge-cosmojet/","source":"activities"},{"number":3,"title_en":"The Board","title_de":"The Board","text_en":"Swap ski boots for a swimsuit at the indoor pool, or see which sports spaces are free.","text_de":"Tauschen Sie die Skischuhe gegen Badesachen im Hallenbad oder schauen Sie, welche Sportflächen frei sind.","link_en":"See facilities and times","link_de":"Angebot und Zeiten ansehen","url":"https://www.valthorens.com/en/activites/le-board-val-thorens-centre-sportif/","source":"activities"}],"facts":[{"id":"tagline","topic":"hero","title_en":null,"title_de":null,"text_en":"Stay at 2,300 m in Les 3 Vallées and ski straight from the village.","text_de":"Wohnen auf 2.300 m in Les 3 Vallées und direkt vom Ort auf die Piste.","url":null,"source":"ski-site"},{"id":"award","topic":"why-lead","title_en":null,"title_de":null,"text_en":"Europe’s highest ski resort has been named the World’s Best Ski Resort eleven times, most recently in November 2026.","text_de":"Der höchstgelegene Skiort Europas wurde elfmal als „World’s Best Ski Resort“ ausgezeichnet, zuletzt im November 2026.","url":null,"source":"award"},{"id":"snow-season","topic":"why","title_en":"Snow from November to May","title_de":"Schnee von November bis Mai","text_en":"The village lies at 2,300 m, and almost all slopes are above 2,000 m. Six glaciers rise above the resort. This winter you can ski from 21 November to 2 May.","text_de":"Der Ort liegt auf 2.300 m, fast alle Pisten liegen über 2.000 m. Über dem Ort ragen sechs Gletscher auf. In diesem Winter können Sie vom 21. November bis 2. Mai Ski fahren.","url":null,"source":"ski-site"},{"id":"from-the-door","topic":"why","title_en":"Skiing from the door","title_de":"Mit Ski bis vor die Tür","text_en":"Most places to stay are right by the slopes. In winter, cars stay in the car parks and free shuttles run through the village.","text_de":"Die meisten Unterkünfte liegen direkt an der Piste. Im Winter bleiben Autos auf den Parkplätzen, und kostenlose Busse fahren durch den Ort.","url":null,"source":"village"},{"id":"every-level","topic":"why","title_en":"Slopes for every level","title_de":"Pisten für jedes Können","text_en":"Beginners start on four free moving carpets. Good skiers have about 150 km of slopes with Orelle, and about 600 km in Les 3 Vallées.","text_de":"Anfänger starten auf vier kostenlosen Förderbändern. Geübte haben mit Orelle rund 150 km Pisten und in Les 3 Vallées rund 600 km.","url":null,"source":"beginners"},{"id":"cime-caron","topic":"why","title_en":"The view from Cime Caron","title_de":"Die Aussicht von der Cime Caron","text_en":"A cable car takes you up to 3,200 m. From the top you can see more than 1,000 peaks.","text_de":"Eine Seilbahn bringt Sie auf 3.200 m. Von oben sehen Sie mehr als 1.000 Gipfel.","url":null,"source":"village"},{"id":"school-advice","topic":"school","title_en":null,"title_de":null,"text_en":"Before you book, ask where your group meets and which ski pass the lessons need.","text_de":"Fragen Sie vor der Buchung nach dem Treffpunkt und welchen Skipass Sie für den Kurs brauchen.","url":null,"source":"schools"},{"id":"pass-cancel","topic":"pass","title_en":null,"title_de":null,"text_en":"Free to cancel or change before arrival.","text_de":"Vor der Anreise kostenlos stornieren oder ändern.","url":null,"source":"ski-france"},{"id":"pass-deposit","topic":"pass","title_en":null,"title_de":null,"text_en":"No deposit.","text_de":"Keine Anzahlung.","url":null,"source":"ski-france"},{"id":"pass-deposit-more","topic":"pass-more","title_en":null,"title_de":null,"text_en":"No deposit, you pay with the rest of your booking","text_de":"Keine Anzahlung, Sie zahlen mit dem Rest der Buchung","url":null,"source":"ski-france"},{"id":"pass-insurance","topic":"book-early","title_en":"Ski pass insurance","title_de":"Skipass-Versicherung","text_en":"The lift office cannot add it later. 5% off with code SFCOM2627.","text_de":"An der Liftkasse gibt es sie später nicht mehr. 5 % Rabatt mit dem Code SFCOM2627.","url":"https://assuranceski.com/ski-france-com","source":"ski-france"}],"usual_months":[{"month":1,"high_c":-3,"low_c":-11},{"month":2,"high_c":-1,"low_c":-10},{"month":3,"high_c":-1,"low_c":-9},{"month":4,"high_c":3,"low_c":-5}]}
 const LANG=(()=>{try{return localStorage.t3lang==='de'?'de':'en'}catch{return 'en'}})(),LOC=LANG==='de'?'de-DE':'en-GB'
 function t(s,v={}){if(LANG==='de'&&!(s in DE))console.warn('No German text: '+s);let x=LANG==='de'?DE[s]??s:s;for(const k in v)x=x.replaceAll(`{${k}}`,v[k]);return x}
 if(LANG==='de'){
@@ -949,9 +818,28 @@ const dm=utc({day:'numeric',month:'long'}),dmy=utc({day:'numeric',month:'long',y
 const r0=n=>Math.round(n)||0,deg=n=>(n<0?'−'+Math.abs(n):n)+'°',euro=n=>n.toLocaleString(LOC,{style:'currency',currency:'EUR',minimumFractionDigits:n%1?2:0})
 
 // ---- Facts -----------------------------------------------------------------
-const FULL_CLOSES=Date.parse('2027-04-18')
-// Six days, discount deducted. "off" is the ski-france.com discount that is already in each price.
-const PASS={local:{adult:357.5,kid:291,family:{3:883,4:1174,5:1465,6:1756},off:{adult:10,kid:10,3:20,4:30,5:40,6:50}},full:{adult:411,kid:335,family:{3:1005,4:1350,5:1685,6:2020},off:{adult:10,kid:10,3:30,4:30,5:40,6:50}}}
+const LL=(row,k)=>esc(row[k+'_'+LANG]??''),fact=id=>DATA.facts.find(f=>f.id===id),whole=new Intl.NumberFormat(LOC),out=' target="_blank" rel="noopener noreferrer"'
+const AREA=Object.fromEntries(DATA.ski_areas.map(a=>[a.id,a])),FULL_CLOSES=Date.parse(AREA.full.closes)
+// Pass prices per area. The discount of ski-france.com is already in each price.
+const PASS=Object.fromEntries(DATA.ski_areas.map(a=>{const l=DATA.pass_prices.filter(p=>p.area===a.id),one=c=>l.find(p=>p.category===c);return [a.id,{adult:one('adult').price_eur,kid:one('child').price_eur,family:Object.fromEntries(l.filter(p=>p.category==='family').map(p=>[p.people,p.price_eur]))}]}))
+const ADULT=DATA.pass_prices.find(p=>p.category==='adult'),CHILD=DATA.pass_prices.find(p=>p.category==='child'),FAMILY=DATA.pass_prices.filter(p=>p.category==='family'),MAX_ADULTS=FAMILY[0].max_adults,HOME=DATA.villages.find(v=>v.id==='val-thorens')
+function drawData(){
+ const reasons=DATA.facts.filter(f=>f.topic==='why'),off=FAMILY.map(p=>p.discount_eur)
+ by('d-tag').innerHTML=LL(fact('tagline'),'text');by('d-lead').innerHTML=LL(fact('award'),'text')
+ by('d-reasons').innerHTML=reasons.map(f=>`<div><h3>${LL(f,'title')}</h3><p>${LL(f,'text')}</p></div>`).join('')
+ by('d-months').innerHTML=DATA.usual_months.map(m=>`<li><b>${utc({month:'long'}).format(Date.UTC(2027,m.month-1,1))}</b><strong>${deg(m.high_c)}</strong><i>${deg(m.low_c)}</i></li>`).join('')
+ by('d-villages').innerHTML=DATA.villages.map(v=>`<li${v===HOME?' class="here"':''}><div class="peak" style="--m:${v.height_m}"><h4 translate="no">${esc(v.name)}</h4><b>${whole.format(v.height_m)} m</b></div><p class="mood">${LL(v,'mood')}</p>${[['Local slopes','slopes'],['First days on skis','beginners'],['Childcare','childcare']].map(([l,k])=>`<p><small>${t(l)}</small>${LL(v,k)}</p>`).join('')}<p class="go"><a href="${esc(v.url)}">${t('{n} places to stay',{n:v.stays})}</a></p></li>`).join('')
+ by('d-cards').innerHTML=DATA.activity_cards.map(c=>`<article class="a${c.number}"><h3>${LL(c,'title')}</h3><p>${LL(c,'text')}</p><a href="${esc(c.url)}"${out}>${LL(c,'link')}</a></article>`).join('')
+ by('d-passes').innerHTML=DATA.facts.filter(f=>f.topic==='pass').map(f=>`<b>${LL(f,'text')}</b>`).join('')
+ set('cover-local',t('About {n} km of slopes',{n:AREA.local.km}))
+ set('l-a',t('Adults {a}–{b}',{a:ADULT.age_from,b:ADULT.age_to}));set('l-c',t('Children {a}–{b}',{a:CHILD.age_from,b:CHILD.age_to}))
+ set('d-passnote',t('Our discount is already in every price: €{a} per adult or child, €{b} to €{c} per family. Prices for the week of {x}, checked on {y}. A family pass covers up to {n} adults with their children aged {d}–{e}.',{a:ADULT.discount_eur,b:Math.min(...off),c:Math.max(...off),x:dm.format(Date.parse(ADULT.week_from)),y:dmy.format(Date.parse(DATA.sources.find(s=>s.id===ADULT.source).checked_on)),n:MAX_ADULTS,d:CHILD.age_from,e:CHILD.age_to}))
+ by('d-school').innerHTML=LL(fact('school-advice'),'text')
+ by('d-schools').innerHTML=DATA.ski_schools.map(s=>`<tr><th scope="row"><span translate="no">${esc(s.name)}</span><small>${LL(s,'note')}</small></th>${[['Children','children'],['Group size','group_size'],['Languages','languages']].map(([l,k])=>`<td data-l="${t(l)}">${LL(s,k)}</td>`).join('')}<td><a href="${esc(s.url)}"${out}>${t('See the lessons')}</a></td></tr>`).join('')
+ by('d-others').innerHTML=DATA.villages.filter(v=>v!==HOME).map(v=>`<li><a href="${esc(v.url)}">${esc(v.name)}</a></li>`).join('')+`<li><a href="https://en.ski-france.com/ski-area-3-vallees/">${t('All Three Valleys resorts')}</a></li>`
+ by('d-sources').insertAdjacentHTML('afterbegin',DATA.sources.map(s=>`<li>${LL(s,'topic')}: <a href="${esc(s.url)}"${out}>${LL(s,'name')}</a>${s.note_en?', '+LL(s,'note'):''}${s.checked_on?', '+dmy.format(Date.parse(s.checked_on)):''}.</li>`).join(''))
+}
+drawData()
 
 const trip={adults:2,kids:2}
 try{const s=JSON.parse(localStorage.t3v7||'{}');for(const k in trip)if(typeof s[k]===typeof trip[k])trip[k]=s[k]}catch{}
@@ -959,10 +847,10 @@ const clamp=(n,a,b)=>Math.min(b,Math.max(a,Math.round(n)||0))
 trip.adults=clamp(trip.adults,1,6);trip.kids=clamp(trip.kids,0,6)
 
 function price(area){
- // A family pass covers 3 to 6 people: at most 2 adults, at least 1 child. Anyone else buys a single pass.
+ // A family pass needs at least one child and has a limit for adults. Anyone else buys a single pass.
  const p=PASS[area],single=trip.adults*p.adult+trip.kids*p.kid
  let best={total:single,saves:0,fam:0,a:trip.adults,k:trip.kids}
- for(let a=0;a<=Math.min(2,trip.adults);a++)for(let k=1;k<=trip.kids;k++){
+ for(let a=0;a<=Math.min(MAX_ADULTS,trip.adults);a++)for(let k=1;k<=trip.kids;k++){
   const f=p.family[a+k];if(!f)continue
   const left={fam:a+k,a:trip.adults-a,k:trip.kids-k},total=f+left.a*p.adult+left.k*p.kid
   if(total<best.total||total===best.total&&left.a+left.k<best.a+best.k)best={total,saves:single-total,...left}
@@ -973,7 +861,7 @@ const some=(n,one,many,v={})=>t(n===1?one:many,{n,...v})
 const people=()=>some(trip.adults,'{n} adult','{n} adults')+(trip.kids?' + '+some(trip.kids,'{n} child','{n} children'):'')
 // One table for both passes. The first line is the group, or what is on the booking.
 function drawPrices(label,cells,used){
- const p=[PASS.local,PASS.full],rows=[['adult',t('Adult, 18–74'),x=>x.adult],['kid',t('Child, 5–17'),x=>x.kid],...[3,4,5,6].map(n=>['f'+n,t('Family of {n}',{n}),x=>x.family[n]])]
+ const p=[PASS.local,PASS.full],rows=[['adult',t('Adult, {a}–{b}',{a:ADULT.age_from,b:ADULT.age_to}),x=>x.adult],['kid',t('Child, {a}–{b}',{a:CHILD.age_from,b:CHILD.age_to}),x=>x.kid],...Object.keys(PASS.local.family).map(Number).map(n=>['f'+n,t('Family of {n}',{n}),x=>x.family[n]])]
  by('price-rows').innerHTML=`<tr class="total"><th scope="row">${label}</th>${cells.map(([main,sub])=>`<td><b>${main}</b>${sub?`<small>${sub}</small>`:''}</td>`).join('')}</tr>`+rows.map(([k,l,get])=>`<tr><th scope="row">${l}</th>${p.map((x,i)=>`<td${used[i].includes(k)?' class="used"':''}>${euro(get(x))}</td>`).join('')}</tr>`).join('')
 }
 const day1=utc({day:'numeric'}),span=(a,b)=>LANG==='de'?(mon.format(a)===mon.format(b)?`${day1.format(a)}. bis ${dm.format(b)}`:`${dm.format(a)} bis ${dm.format(b)}`):mon.format(a)===mon.format(b)?`${day1.format(a)} to ${dm.format(b)}`:`${dm.format(a)} to ${dm.format(b)}`
@@ -983,10 +871,10 @@ function drawTrip(){
  for(const b of all('[data-step]')){const [k,n]=b.dataset.step.split(',');b.disabled=n<0?trip[k]<=(k==='adults'?1:0):trip[k]>=6}
  const sum=[price('local'),price('full')]
  drawPrices(people(),sum.map(b=>[euro(b.total),b.fam?t('Family of {n}',{n:b.fam})+(b.a+b.k?' + '+some(b.a+b.k,'{n} single pass','{n} single passes'):''):'']),sum.map(b=>[b.fam?'f'+b.fam:'',b.a?'adult':'',b.k?'kid':'']))
- set('cover-full',t('About 600 km of slopes'))
+ set('cover-full',t('About {n} km of slopes',{n:AREA.full.km}))
  set('why',t('Staying around Val Thorens and Orelle? The local pass is enough. Les 3 Vallées costs {x} more for this group and also takes you to Les Menuires, Méribel and Courchevel.',{x:euro(sum[1].total-sum[0].total)}))
  by('why').classList.remove('warn');by('buy').hidden=false
- by('bar-text').innerHTML='<b>Val Thorens</b><br>'+t('390 places to stay')
+ by('bar-text').innerHTML='<b>Val Thorens</b><br>'+t('{n} places to stay',{n:HOME.stays})
  try{localStorage.t3v7=JSON.stringify(trip)}catch{}
 }
 
@@ -1060,7 +948,7 @@ function drawBooked(){
  // Ages are only known from the passes, so there is no total for the group here.
  const closed=from>=FULL_CLOSES-DAY,have=['Val Thorens-Orelle','Les 3 Vallées'].map(a=>b.passes.filter(x=>x.area===a)),key=x=>({adult:'adult',child:'kid',family:'f'+x.people})[x.category]
  drawPrices(t('Your booking'),have.map(l=>l.length?[t('Booked'),l.map(x=>`${passName[x.category](x.people)}, ${t('{n} days',{n:x.days})}`).join(' + ')]:['–','']),have.map(l=>l.map(key)))
- set('cover-full',t(closed?'The full area closes on 18 April':'About 600 km of slopes'))
+ set('cover-full',closed?t('The full area closes on {x}',{x:dm.format(FULL_CLOSES)}):t('About {n} km of slopes',{n:AREA.full.km}))
  const late=c?.state==='late',missing=!!c?.missing
  set('why',c?`${L(c.title)}. ${L(c.text)}`:'');by('why').classList.toggle('warn',missing);by('buy').hidden=!missing||late
 }
@@ -1085,30 +973,16 @@ for(const b of all('[data-step]'))b.addEventListener('click',()=>{const [k,n]=b.
 
 
 // ---- Webcams: a small carousel on top, three cameras always open -----------
-const SK='https://www.skaping.com/',TH='https://api.skaping.com/',MINI='/media/latest/mini.jpg'
-const CAMS=[
- ['Cime Caron',SK+'val-thorens/cime-caron',TH+'QzlPb-9TgDQ-UcTxH-xv8KW/media/latest/large.jpg'],
- ['Village centre',SK+'valthorens/station',TH+'tHCTk-f4ZXm-e4NYt-ZfRkr'+MINI],
- ['La Bee',SK+'val-thorens/tyrolienne-la-bee',TH+'3hF6T-pqbOx-AFvLe-dpMgD'+MINI],
- ['3 Vallées',SK+'valthorens/3vallees',TH+'4sJn-4879-A5wg-RWfm-8RKG'+MINI],
- ['Funitel Thorens',SK+'valthorens/funitelthorens',TH+'Iz0R-K010-VJyC-XPp2-5OrM'+MINI],
- ['Boismint',SK+'valthorens/boismint',TH+'I1rwn-sAA3s-Qcsnp-IwOmx'+MINI],
- ['Lac Blanc',SK+'valthorens/stade',TH+'hHWSy-HBjoG-tdsPH-6rEFl'+MINI],
- ['Prosneige',SK+'valthorens/prosneige',TH+'EdhD-J696-lZPd-i0xE-CqXk'+MINI],
- ['La Maison',SK+'valthorens/lamaison',TH+'0qmB-W208-FhUp-eDJW-695z'+MINI],
- ['Snowcam',SK+'valthorens/snowcam/2026',TH+'BD4ji-ApOta-vCFvB-c0MRE'+MINI],
- ['Plan Bouchet',"https://app.webcam-hd.com/orelle/sommet-orelle",'https://www.trinum.com/ibox/FTPCam/mega_orelle_sommet-tc-orelle.jpg'],
- ['Pointe du Bouchet',"https://app.webcam-hd.com/orelle/tyrolienne",'https://www.trinum.com/ibox/FTPCam/mega_val_thorens_tyrolienne.jpg']
-].map(([n,url,img])=>({n,url,img}))
+const CAMS=DATA.webcams.map(c=>({id:c.id,n:c['name_'+LANG],url:c.player_url,img:c.picture_url}))
 let shown=[0,1,2],oldest=0,inView=false
 const started=[0,0,0]
 try{const s=JSON.parse(localStorage.t3v7cams||'[]');if(s.length===3&&new Set(s).size===3&&s.every(i=>CAMS[i]))shown=s}catch{}
-by('reel').innerHTML=CAMS.map((c,i)=>`<li><button type="button" data-cam="${i}"><span class="thumb"><img src="${c.img}" alt="" fetchpriority="high" referrerpolicy="no-referrer"></span>${t(c.n)}</button></li>`).join('')
+by('reel').innerHTML=CAMS.map((c,i)=>`<li><button type="button" data-cam="${i}"><span class="thumb"><img src="${c.img}" alt="" fetchpriority="high" referrerpolicy="no-referrer"></span>${esc(c.n)}</button></li>`).join('')
 for(const im of all('.thumb img'))im.addEventListener('error',()=>{im.hidden=true})
 by('big3').innerHTML=shown.map(()=>'<figure><iframe referrerpolicy="no-referrer" allowfullscreen></iframe><figcaption><b></b></figcaption></figure>').join('')
 function drawCam(slot){
  const f=by('big3').children[slot],c=CAMS[shown[slot]],i=f.querySelector('iframe')
- i.title=t('{x} webcam',{x:t(c.n)});i.style.backgroundImage=`url("${c.img}")`;i.src=c.url;started[slot]=Date.now();f.querySelector('b').textContent=t(c.n)
+ i.title=t('{x} webcam',{x:c.n});i.style.backgroundImage=`url("${c.img}")`;i.src=c.url;started[slot]=Date.now();f.querySelector('b').textContent=c.n
 }
 function markCams(){for(const b of all('[data-cam]'))b.setAttribute('aria-pressed',shown.includes(Number(b.dataset.cam)));try{localStorage.t3v7cams=JSON.stringify(shown)}catch{}}
 function show(i){
@@ -1117,7 +991,8 @@ function show(i){
  shown[oldest]=i;drawCam(oldest);oldest=(oldest+1)%3;markCams()
 }
 for(const b of all('[data-cam]'))b.addEventListener('click',()=>show(Number(b.dataset.cam)))
-by('ruler').addEventListener('click',()=>{show(CAMS.findIndex(c=>c.n==='Snowcam'));by('webcams').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})
+by('ruler').addEventListener('click',()=>{show(CAMS.findIndex(c=>c.id==='snowcam'));by('webcams').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})
+by('ruler').firstElementChild.src=CAMS.find(c=>c.id==='snowcam').img.replace('mini','large')
 by('ruler').firstElementChild.addEventListener('error',()=>{by('ruler').hidden=true;by('r-body').style.gridTemplateColumns='1fr'})
 shown.forEach((_,s)=>drawCam(s));markCams()
 // The players start with the page. They go to sleep after five minutes without a click, so the ones in view are started again
@@ -1132,19 +1007,9 @@ reel.addEventListener('scroll',ends,{passive:true});addEventListener('resize',en
 
 // ---- Slopes ----------------------------------------------------------------
 // Positions are pixels on the 2406 × 1812 resort map. "s" lists the names used in the official report.
-const RUNS=[
- {c:'pink',x:905,y:800,n:'Beginner area',t:'Beside the village, next to the free lifts.',s:['Espace Débutant']},
- {c:'green',x:1000,y:712,n:'Flocon and Combe de Thorens',t:'Green slopes back towards the village.',s:['Flocon','Combe de Thorens']},
- {c:'green',x:1055,y:616,n:'2 Combes',t:'A longer green from the top of the Cascades chairlift.',s:['2 Combes']},
- {c:'bluer',x:1560,y:890,n:'Blanchot and Tétras',t:'Sunny blues, almost 1,000 m of descent when linked. Boismint chairlift, best in the morning.',s:['Blanchot','Tétras']},
- {c:'redr',x:1095,y:535,n:'Christine',t:'A long, scenic red of about 700 m descent. Péclet lift, best on rested legs.',s:['Christine']},
- {c:'redr',x:1758,y:1390,n:'Mauriennaise',t:'A long red down into Orelle with a wide valley view. Grand Fond lift. Leave time for the lifts back.',s:[]},
- {c:'redr',x:1500,y:1010,n:'Boismint and Plan de l’Eau',t:'Two linked reds, open at the top, with a long way down. Boismint area.',s:['Boismint','Plan de l’Eau']},
- {c:'black',x:400,y:650,n:'Goitschel',t:'A steep black below Col de la Chambre. Go in good visibility.',s:['Marielle Goitschel']},
- {c:'black',x:1920,y:490,n:'Combe de Caron',t:'The best-known black, from the Cime Caron cable car. Advanced skiers only.',s:['Combe de Caron']}
-]
-by('runs').innerHTML=RUNS.map((r,i)=>`<li data-run="${i}"><button type="button" aria-pressed="false" data-go="${i}"><span class="dot ${r.c}">${i+1}</span><span><b>${t(r.n)}</b><span class="t">${t(r.t)}</span></span><span class="st" data-st="${i}"></span></button></li>`).join('')
-by('inner').insertAdjacentHTML('beforeend',RUNS.map((r,i)=>`<button type="button" class="pin ${r.c}" data-run="${i}" data-go="${i}" aria-pressed="false" aria-label="${t(r.n)}" style="left:${r.x/24.06}%;top:${r.y/18.12}%">${i+1}</button>`).join(''))
+const RUNS=DATA.map_runs.map(r=>({c:r.mark,x:r.x,y:r.y,n:LL(r,'name'),t:LL(r,'about'),s:JSON.parse(r.slopes)}))
+by('runs').innerHTML=RUNS.map((r,i)=>`<li data-run="${i}"><button type="button" aria-pressed="false" data-go="${i}"><span class="dot ${r.c}">${i+1}</span><span><b>${r.n}</b><span class="t">${r.t}</span></span><span class="st" data-st="${i}"></span></button></li>`).join('')
+by('inner').insertAdjacentHTML('beforeend',RUNS.map((r,i)=>`<button type="button" class="pin ${r.c}" data-run="${i}" data-go="${i}" aria-pressed="false" aria-label="${r.n}" style="left:${r.x/24.06}%;top:${r.y/18.12}%">${i+1}</button>`).join(''))
 let chosen=-1
 function go(i){
  chosen=i===chosen?-1:i
@@ -1153,7 +1018,7 @@ function go(i){
  const at=(p,size)=>Math.min(0,Math.max(size-size*z,size/2-p*size*z))
  by('inner').style.transform=r?`translate(${at(r.x/2406,box.width)}px,${at(r.y/1812,box.height)}px) scale(${z})`:''
  by('map').scrollLeft=r?at(r.x/2406,box.width)+r.x/2406*box.width*z-by('map').clientWidth/2:0
- by('mapinfo').hidden=!r;by('mapinfo').innerHTML=r?`<b>${t(r.n)}</b>${t(r.t)}`:''
+ by('mapinfo').hidden=!r;by('mapinfo').innerHTML=r?`<b>${r.n}</b>${r.t}`:''
  by('inner').style.setProperty('--z',z);by('reset').hidden=!r
  for(const b of all('[data-go]'))b.setAttribute('aria-pressed',Number(b.dataset.go)===chosen)
 }
@@ -1242,7 +1107,7 @@ by('a-open').addEventListener('change',sift);by('a-find').addEventListener('inpu
 // A slope in the plan leads to its number on the map, or to its line in the list if it has no number.
 function findSlope(id){
  const s=places.get(id),i=RUNS.findIndex(r=>r.s.includes(s.name)),smooth={behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'}
- if(i>=0){filter('all');chosen=-1;go(i);by('map').scrollIntoView(smooth);return}
+ if(i>=0){chosen=-1;go(i);by('map').scrollIntoView(smooth);return}
  by('all-slopes').open=true;by('a-find').value='';by('a-open').checked=false;sift()
  const li=all('#sectors li').find(e=>e.dataset.id===id);li.closest('details').open=true;li.classList.add('hit');li.scrollIntoView(smooth)
 }
